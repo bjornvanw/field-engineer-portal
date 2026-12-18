@@ -73,7 +73,7 @@ th{font-size:13px;color:var(--mute);font-weight:700}
 <main>
 <section id="speedtest">
   <h2>Snelheidsmeting</h2>
-  <p class="lead">Tik op Start test. De meting loopt vanzelf: ping, download en upload. Tik op Nog een keer voor een extra ronde; het rapport neemt het gemiddelde.</p>
+  <p class="lead">Tik op Start test. De portal meet vanzelf drie keer ping, download en upload, en toont daarna het gemiddelde in het rapport.</p>
   <div class="grid">
     <label for="kl">Klant of adres<input id="kl" autocomplete="off" placeholder="Bijv. Prinsengracht 741"></label>
     <label for="plek">Plek in het pand<input id="plek" autocomplete="off" placeholder="Bijv. meterkast, 2e verdieping"></label>
@@ -235,20 +235,24 @@ const st=$('start');let busy=false;
 const mb=b=>b/1e6;
 const setLive=(d,u,p)=>{$('lD').innerHTML=d==null?'–':`${nl(d,0)}<small> Mbit/s</small>`;$('lU').innerHTML=u==null?'–':`${nl(u,0)}<small> Mbit/s</small>`;$('lP').innerHTML=p==null?'–':`${nl(p,1)}<small> ms</small>`;};
 const PH={latency:'Ping meten…',download:'Download meten…',upload:'Upload meten…'};
-st.addEventListener('click',async()=>{if(busy)return;busy=true;st.disabled=true;st.textContent='Bezig…';$('msg').textContent='';setLive();$('prog').style.width='3%';
-  let Eng;try{Eng=(await import('./speedtest.js')).default}catch{ $('phase').textContent='Meetmodule laadt niet. Controleer je verbinding.';busy=false;st.disabled=false;st.textContent='Start test';return}
+const RONDES=3;
+function ronde(Eng,i){return new Promise(res=>{
   const meas=[{type:'latency',numPackets:1},{type:'download',bytes:1e5,count:1,bypassMinDuration:true},{type:'latency',numPackets:20},{type:'download',bytes:1e5,count:6},{type:'download',bytes:1e6,count:6},{type:'upload',bytes:1e5,count:6},{type:'upload',bytes:1e6,count:5},{type:'download',bytes:1e7,count:5},{type:'upload',bytes:1e7,count:4},{type:'download',bytes:2.5e7,count:4},{type:'upload',bytes:2.5e7,count:3},{type:'download',bytes:1e8,count:3},{type:'upload',bytes:5e7,count:2}];
-  const e=new Eng({autoStart:false,measurements:meas,logAimApiUrl:null,abortTestDuration:60000});
-  let step=0;
-  e.onResultsChange=({type})=>{step++;$('prog').style.width=Math.min(95,4+step*7)+'%';$('phase').textContent=PH[type]||'Meten…';const x=e.results.getSummary();setLive(x.download!=null?mb(x.download):null,x.upload!=null?mb(x.upload):null,x.latency);};
-  e.onError=m=>{console.warn(m)};
-  e.onFinish=res=>{const x=res.getSummary();$('prog').style.width='100%';busy=false;st.disabled=false;st.textContent='Nog een keer';
-    if(x.download==null&&x.upload==null){$('phase').textContent='Meting mislukt. Heb je bereik? Probeer het nog een keer.';return}
-    const t=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
-    S.runs.push({d:x.download!=null?mb(x.download):NaN,u:x.upload!=null?mb(x.upload):NaN,p:x.latency??NaN,j:x.jitter??NaN,t});S.when=stamp();save();render();
-    $('phase').textContent=`Klaar. Jitter ${nl(x.jitter??0,1)} ms.`;};
-  e.play();});
-if(S.runs.length)st.textContent='Nog een keer';
+  const e=new Eng({autoStart:false,measurements:meas,logAimApiUrl:null,abortTestDuration:60000});let step=0;
+  e.onResultsChange=({type})=>{step++;$('prog').style.width=Math.min(99,(i+Math.min(.95,step/14))/RONDES*100)+'%';$('phase').textContent=`Ronde ${i+1} van ${RONDES}: ${(PH[type]||'meten…').toLowerCase()}`;const x=e.results.getSummary();setLive(x.download!=null?mb(x.download):null,x.upload!=null?mb(x.upload):null,x.latency);};
+  e.onError=m=>console.warn(m);
+  e.onFinish=r=>res(r.getSummary());e.play();});}
+st.addEventListener('click',async()=>{if(busy)return;busy=true;st.disabled=true;st.textContent='Bezig…';$('msg').textContent='';setLive();$('prog').style.width='2%';$('phase').textContent=`Ronde 1 van ${RONDES}: starten…`;
+  let Eng;try{Eng=(await import('./speedtest.js')).default}catch{$('phase').textContent='Meetmodule laadt niet. Controleer je verbinding.';busy=false;st.disabled=false;st.textContent='Start test';return}
+  const runs=[];
+  for(let i=0;i<RONDES;i++){const x=await ronde(Eng,i);if(x.download==null&&x.upload==null)continue;
+    runs.push({d:x.download!=null?mb(x.download):NaN,u:x.upload!=null?mb(x.upload):NaN,p:x.latency??NaN,j:x.jitter??NaN,t:new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})});}
+  busy=false;st.disabled=false;st.textContent='Start test';$('prog').style.width='100%';
+  if(!runs.length){$('phase').textContent='Meting mislukt. Heb je bereik? Probeer het nog een keer.';return}
+  S.runs=runs;S.when=stamp();save();render();setLive();
+  $('phase').textContent=runs.length===RONDES?'Klaar. Het rapport hieronder is het gemiddelde van 3 rondes.':`Klaar, maar ${RONDES-runs.length} ronde(s) mislukt. Rapport over ${runs.length}.`;
+  $('rap').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);$('msg').textContent='Gekopieerd. Plak het in de notitie van je werkbon.'}catch{$('msg').textContent='Kopiëren lukt hier niet. Maak een screenshot van het rapport.'}});
 $('reset').addEventListener('click',()=>{const keep={abo:S.abo,runs:[]};S=keep;save();FIELDS.forEach(f=>{$(f).value=f==='via'?'Wifi 5 GHz':(S[f]??'')});$('msg').textContent='Leeg gemaakt. Het abonnement is bewaard.';render();});
 
