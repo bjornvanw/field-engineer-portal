@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Field engineer portal</title>
+<meta name="claude:search" content="Een portal voor field engineers op de telefoon: met één knop een snelheidstest draaien en de uitkomsten samenvoegen tot één meetrapport voor een screenshot in de werkbon, het eigen IP-adres en subnet uitrekenen, en VLAN-gegevens per provider opzoeken. Hi-vis oranje kop met tabbladen. Ook wel kabeltest, speedtest-rapport, netwerk-toolbox of monteursportaal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#f2f4f6);--mute:light-dark(#5b6670,#a3adb6);--line:light-dark(#dfe3e7,#2a323a);--card:light-dark(#f4f6f8,#182027);--acc:#ff6a00;--ok:light-dark(#0a8a4a,#3ddc84);--warn:light-dark(#b86e00,#ffb020);--bad:light-dark(#c62828,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#101418;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,4vw) 0}
+header h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:0 0 4px;font-weight:800}
+header p{margin:0 0 16px;font-weight:500;max-width:60ch}
+nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:12px 16px;min-height:44px;border-radius:12px 12px 0 0;color:#101418;text-decoration:none;font-weight:700}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding:24px max(16px,4vw) 48px;max-width:1000px}
+section{display:none}section.on{display:block}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px}
+h3{font-size:18px;margin:24px 0 8px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:65ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+label{display:block;font-weight:700;font-size:14px}
+input,select{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#101418}
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:8px}
+.test{background:var(--card);border-radius:14px;padding:16px}
+.test h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.test .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.test input{background:var(--bg)}
+.run{margin-top:20px;padding:18px;border-radius:16px;background:var(--card);display:grid;gap:16px}
+.btn.big{font-size:22px;min-height:64px;border-radius:14px;width:100%}
+.btn.big:disabled{opacity:.6}
+.ph{font-weight:700}
+.live .figs{margin:12px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.out{margin-top:18px;padding:18px;border-radius:14px;background:var(--card);border-left:6px solid var(--line)}
+.out.ok{border-color:var(--ok)}.out.warn{border-color:var(--warn)}.out.bad{border-color:var(--bad)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+/* rapport */
+#rap{margin-top:28px;border:2px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--bg)}
+#rap .top{background:var(--acc);color:#101418;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#rap .top b{font-size:22px;line-height:1.1}
+#rap .body{padding:16px 18px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.fig span{display:block;font-size:13px;color:var(--mute)}.fig b{font-size:clamp(26px,7vw,40px);line-height:1}
+.fig small{font-size:14px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:700}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--acc)}
+.verdict{margin-top:14px;padding:10px 12px;border-radius:10px;font-weight:700;background:var(--card)}
+.verdict.ok{color:var(--ok)}.verdict.warn{color:var(--warn)}.verdict.bad{color:var(--bad)}
+.extra{margin-top:14px}
+.vl{width:100%}.vl td,.vl th{text-align:left}
+@media(max-width:600px){.vl{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Field engineer portal</h1>
+  <p>Meten en vastleggen voor de werkbon. Gebouwd door Thijs.</p>
+  <nav id="nav"><a href="#speedtest">Speedtest</a><a href="#ip">Mijn IP</a><a href="#vlan">VLAN</a><a href="#kabel">Kabeltest</a><a href="#onderweg">Onderweg</a></nav>
+</header>
+<main>
+<section id="speedtest">
+  <h2>Snelheidsmeting</h2>
+  <p class="lead">Tik op Start test. De meting loopt vanzelf: ping, download en upload. Tik op Nog een keer voor een extra ronde; het rapport neemt het gemiddelde.</p>
+  <div class="grid">
+    <label for="kl">Klant of adres<input id="kl" autocomplete="off" placeholder="Bijv. Prinsengracht 741"></label>
+    <label for="plek">Plek in het pand<input id="plek" autocomplete="off" placeholder="Bijv. meterkast, 2e verdieping"></label>
+    <label for="via">Verbinding<select id="via"><option>Wifi 5 GHz</option><option>Wifi 2,4 GHz</option><option>Kabel</option><option>Wifi 6 GHz</option></select></label>
+    <label for="abo">Abonnement (Mbit/s down)<input id="abo" type="number" min="0" inputmode="numeric" placeholder="Bijv. 1000"></label>
+  </div>
+  <div class="run">
+    <button id="start" class="btn go big" type="button">Start test</button>
+    <div class="live"><div class="ph" id="phase">Klaar om te meten</div><div class="bar"><i id="prog" style="width:0%"></i></div>
+    <div class="figs"><div class="fig"><span>Download</span><b id="lD">–</b></div><div class="fig"><span>Upload</span><b id="lU">–</b></div><div class="fig"><span>Ping</span><b id="lP">–</b></div></div></div>
+  </div>
+  <div class="acts"><button id="copy" type="button">Kopieer als tekst</button><button id="reset" type="button">Nieuwe meting</button></div>
+  <p class="note" id="msg" role="status"></p>
+
+  <div id="rap" aria-label="Meetrapport">
+    <div class="top"><b>Meetrapport</b><span id="rWhen"></span></div>
+    <div class="body">
+      <dl class="kv" id="rKop"></dl>
+      <h3>Gemiddeld over <span id="rN">0</span> <span id="rNw">metingen</span></h3>
+      <div class="figs" id="rFigs"></div>
+      <table><thead><tr><th>Meting</th><th>Download</th><th>Upload</th><th>Ping</th></tr></thead><tbody id="rRows"></tbody></table>
+      <div class="verdict" id="rVer"></div>
+      <div class="extra" id="rExtra"></div>
+    </div>
+  </div>
+  <p class="note">Gemeten tegen de servers van Cloudflare, dichtstbijzijnde locatie. Screenshot op de iPhone: zijknop en volume-omhoog tegelijk. Kies daarna Volledige pagina als het rapport niet in één scherm past.</p>
+</section>
+
+<section id="ip">
+  <h2>Mijn IP en subnet</h2>
+  <p class="lead">Een webpagina mag je lokale IP niet uitlezen, dus typ het over. Op de iPhone: Instellingen → Wifi → tik op ⓘ naast het netwerk.</p>
+  <div class="grid">
+    <label for="ipA">IP-adres<input id="ipA" inputmode="decimal" autocomplete="off" placeholder="192.168.1.23"></label>
+    <label for="ipM">Subnetmasker<input id="ipM" inputmode="decimal" autocomplete="off" placeholder="255.255.255.0"></label>
+    <label for="ipR">Router (gateway)<input id="ipR" inputmode="decimal" autocomplete="off" placeholder="192.168.1.1"></label>
+    <label for="ipP">Publiek IP<input id="ipP" inputmode="decimal" autocomplete="off" placeholder="Zie knop hieronder"></label>
+  </div>
+  <div class="acts"><a class="btn" href="https://ipinfo.io/what-is-my-ip" target="_blank" rel="noopener">Publiek IP opzoeken</a></div>
+  <div class="out" id="ipOut"></div>
+  <p class="note">Wat je hier invult, komt ook in het meetrapport op het tabblad Speedtest.</p>
+</section>
+
+<section id="vlan">
+  <h2>VLAN-gegevens</h2>
+  <p class="lead">Je telefoon ziet geen VLAN-tags; die stelt de router of switch in. Zoek de provider op voor een eigen router direct op glasvezel, en noteer wat je op locatie aantreft.</p>
+  <label for="vZoek">Zoek provider<input id="vZoek" autocomplete="off" placeholder="Bijv. KPN"></label>
+  <div style="overflow-x:auto;margin-top:12px"><table class="vl"><thead><tr><th>Provider</th><th>Internet</th><th>Tv</th><th>Verbinding</th></tr></thead><tbody id="vRows"></tbody></table></div>
+  <p class="note">Bron: <a href="https://habbie.github.io/isp-vlans" target="_blank" rel="noopener">ISP VLAN-overzicht</a>, december 2026. Ziggo werkt via coax zonder VLAN voor de klant. Kan per netwerk of product verschillen: check bij twijfel de provider.</p>
+  <h3>Op deze locatie</h3>
+  <div class="grid">
+    <label for="vInt">Internet-VLAN<input id="vInt" inputmode="numeric" autocomplete="off"></label>
+    <label for="vTv">Tv-VLAN<input id="vTv" inputmode="numeric" autocomplete="off"></label>
+    <label for="vOv">Overige VLAN's<input id="vOv" autocomplete="off" placeholder="Bijv. 30 camera's, 40 gasten"></label>
+    <label for="vPoort">Switchpoort<input id="vPoort" autocomplete="off" placeholder="Bijv. sw1 poort 12, trunk"></label>
+  </div>
+  <p class="note">Wil je VLAN, switchpoort en DHCP-adres echt uitmeten, dan heb je een netwerktester met LLDP/CDP nodig, zoals een NetAlly LinkSprinter of LinkRunner. Die toont het op een app op je telefoon.</p>
+</section>
+
+<section id="kabel">
+  <h2>Kabeltest met de UT685B</h2>
+  <p class="lead">Neem over wat je UNI-T laat zien. Het komt onder Netwerk in het meetrapport.</p>
+  <div class="grid">
+    <label for="kLen">Lengte (m)<input id="kLen" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Stand TEST"></label>
+    <label for="kMap">Wiremap<select id="kMap"><option value="">Niet gemeten</option><option>Alle 8 aders goed</option><option>Open ader</option><option>Kortsluiting</option><option>Gekruist of split pair</option></select></label>
+    <label for="kFout">Fout op (m)<input id="kFout" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Alleen bij een fout"></label>
+    <label for="kPoe">PoE gemeten (V)<input id="kPoe" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Stand POE"></label>
+  </div>
+  <h3>Welke stand voor wat</h3>
+  <dl class="kv">
+    <dt>TEST</dt><dd>Lengte via TDR en wiremap van alle aderparen, met de afstand tot een breuk of kortsluiting.</dd>
+    <dt>SCAN</dt><dd>Kabel zoeken en poort laten knipperen op de switch, zodat je ziet op welke poort hij zit.</dd>
+    <dt>POE</dt><dd>Meet of er PoE-spanning op staat (5 tot 60 V, 802.3af/at/bt).</dd>
+  </dl>
+  <p class="note">De UT685B toont geen VLAN, IP-adres of linksnelheid. Daarvoor heb je een netwerktester met LLDP/CDP nodig (zie VLAN). Bron: <a href="https://meters.uni-trend.com/product/ut685b/" target="_blank" rel="noopener">UNI-T UT685B</a>.</p>
+</section>
+<section id="onderweg">
+  <h2>Deze portal onderweg openen</h2>
+  <p class="lead">De portal staat op een eigen webadres. Inloggen is niet nodig, alleen bereik.</p>
+  <ol>
+    <li>Open het adres in Safari.</li>
+    <li>Tik op het deel-icoon en kies <b>Zet op beginscherm</b>. Je krijgt een eigen icoon, net als een app.</li>
+    <li>Wat je invult en je metingen blijven op je telefoon bewaard tot je op Nieuwe meting tikt.</li>
+  </ol>
+  <h3>Hoe de meting werkt</h3>
+  <p>De portal meet tegen het dichtstbijzijnde datacenter van Cloudflare, met dezelfde meetmethode als <a href="https://speed.cloudflare.com" target="_blank" rel="noopener">speed.cloudflare.com</a>. Speedtest.net en Speedtest.nl laten zich niet vanuit een andere pagina starten, daarom meet de portal zelf.</p>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl=(n,d=0)=>Number(n).toLocaleString('nl-NL',{maximumFractionDigits:d});
+const KEY='fe-portal-site-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+/* tabs */
+const tabs=['speedtest','ip','vlan','kabel','onderweg'];
+function show(){const h=location.hash.slice(1),t=tabs.includes(h)?h:'speedtest';
+  tabs.forEach(x=>$(x).classList.toggle('on',x===t));
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t));}
+addEventListener('hashchange',show);show();
+
+/* speedtests */
+
+const FIELDS=['kl','plek','via','abo','ipA','ipM','ipR','ipP','vInt','vTv','vOv','vPoort','kLen','kMap','kFout','kPoe'];
+S.runs=S.runs||[];
+FIELDS.forEach(f=>{if(S[f]!=null)$(f).value=S[f]});
+
+const toN=s=>{const p=String(s).trim().split('.');if(p.length!==4||p.some(x=>x===''||!/^\d+$/.test(x)||+x>255))return null;return p.reduce((a,x)=>a*256+ +x,0)>>>0};
+const toIp=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+const prefix=m=>{let c=0,seen0=false;for(let i=31;i>=0;i--){const b=(m>>>i)&1;if(b){if(seen0)return null;c++}else seen0=true}return c};
+const inR=(n,a,b)=>n>=toN(a)&&n<=toN(b);
+
+function ipInfo(){const a=toN(S.ipA||''),m=toN(S.ipM||''),r=toN(S.ipR||''),p=toN(S.ipP||'');
+  if(a==null&&p==null)return null;const o={rows:[],warn:[]};
+  if(a!=null){o.rows.push(['IP-adres',S.ipA]);
+    if(m!=null){const pf=prefix(m);if(pf==null){o.warn.push('Subnetmasker klopt niet.')}else{
+      const net=(a&m)>>>0,bc=(net|(~m>>>0))>>>0;o.rows.push(['Subnet',toIp(net)+'/'+pf],['Bereik',pf>=31?`${toIp(net)} – ${toIp(bc)}`:`${toIp(net+1)} – ${toIp(bc-1)}`],['Adressen',nl(pf>=31?2**(32-pf):2**(32-pf)-2)]);
+      if(r!=null){o.rows.push(['Router',S.ipR]);if(((r&m)>>>0)!==net)o.warn.push('De router valt buiten dit subnet: verkeerd masker of vast IP?')}}}
+    if(inR(a,'169.254.0.0','169.254.255.255'))o.warn.push('169.254-adres: geen DHCP-antwoord gekregen.');}
+  if(p!=null){o.rows.push(['Publiek IP',S.ipP]);
+    if(inR(p,'100.64.0.0','100.127.255.255'))o.warn.push('Publiek IP is CGNAT (100.64/10): geen echt publiek adres, port forwarding werkt niet.');
+    else if(inR(p,'10.0.0.0','10.255.255.255')||inR(p,'172.16.0.0','172.31.255.255')||inR(p,'192.168.0.0','192.168.255.255'))o.warn.push('Het publieke IP is een privé-adres: dat klopt niet, zoek het opnieuw op.');}
+  return o;}
+
+function render(){
+  /* ip tab */
+  const ip=ipInfo(),io=$('ipOut');
+  if(!ip){io.className='out';io.textContent='Vul je IP-adres en subnetmasker in.'}
+  else{io.className='out '+(ip.warn.length?'warn':'ok');io.innerHTML=`<dl class="kv">${ip.rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${ip.warn.map(w=>`<p><b>${esc(w)}</b></p>`).join('')}`}
+  /* rapport */
+  const res=S.runs.map((x,i)=>({n:'Ronde '+(i+1)+(x.t?' · '+x.t:''),d:x.d,u:x.u,p:x.p}));
+  const avg=f=>{const v=res.map(r=>r[f]).filter(x=>!isNaN(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN};
+  const D=avg('d'),U=avg('u'),P=avg('p'),abo=parseFloat(S.abo),mx=Math.max(1,...res.map(r=>r.d||0),abo||0);
+  $('rWhen').textContent=S.when||'Nog geen meting';
+  $('rKop').innerHTML=[['Klant',S.kl],['Plek',S.plek],['Verbinding',S.via||'Wifi 5 GHz'],['Abonnement',abo?nl(abo)+' Mbit/s':'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('rN').textContent=res.length;$('rNw').textContent=res.length===1?'meting':'metingen';
+  const f=(v,u,d=0)=>isNaN(v)?'–':`${nl(v,d)}<small> ${u}</small>`;
+  $('rFigs').innerHTML=`<div class="fig"><span>Download</span><b>${f(D,'Mbit/s')}</b></div><div class="fig"><span>Upload</span><b>${f(U,'Mbit/s')}</b></div><div class="fig"><span>Ping</span><b>${f(P,'ms',P<10?1:0)}</b></div>`;
+  $('rRows').innerHTML=res.length?res.map(r=>`<tr><td>${r.n}<div class="bar"><i style="width:${(r.d||0)/mx*100}%"></i></div></td><td>${isNaN(r.d)?'–':nl(r.d,1)}</td><td>${isNaN(r.u)?'–':nl(r.u,1)}</td><td>${isNaN(r.p)?'–':nl(r.p,1)}</td></tr>`).join(''):'<tr><td colspan="4">Nog geen meting gedaan.</td></tr>';
+  const v=$('rVer');
+  if(!res.length||isNaN(D)){v.className='verdict';v.textContent='Tik op Start test.'}
+  else if(abo){const pc=D/abo*100,wifi=!/Kabel/.test(S.via||'');const c=pc>=80?'ok':pc>=50?'warn':'bad';
+    v.className='verdict '+c;v.textContent=`${nl(pc)}% van het abonnement`+(c==='ok'?'. In orde.':wifi?'. Via wifi gemeten: bekabeld nameten geeft de echte lijnsnelheid.':'. Bekabeld te laag: lijn of modem controleren.');}
+  else{v.className='verdict';v.textContent='Vul het abonnement in voor een oordeel.'}
+  const ex=[];if(ip)ex.push(...ip.rows.filter(r=>r[0]!=='Adressen'&&r[0]!=='Bereik'));
+  [['Kabellengte',S.kLen&&S.kLen+' m'],['Wiremap',S.kMap],['Fout op',S.kFout&&S.kFout+' m'],['PoE',S.kPoe&&S.kPoe+' V'],['Internet-VLAN',S.vInt],['Tv-VLAN',S.vTv],["Overige VLAN's",S.vOv],['Switchpoort',S.vPoort]].forEach(x=>x[1]&&ex.push(x));
+  $('rExtra').innerHTML=ex.length?`<h3>Netwerk</h3><dl class="kv">${ex.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'';
+  window.__txt=[`Meetrapport ${S.when||''}`,...[['Klant',S.kl],['Plek',S.plek],['Verbinding',S.via],['Abonnement',abo?abo+' Mbit/s':'']].filter(x=>x[1]).map(x=>x.join(': ')),
+    ...res.map(r=>`${r.n}: ${isNaN(r.d)?'-':nl(r.d,1)} down / ${isNaN(r.u)?'-':nl(r.u,1)} up Mbit/s, ping ${isNaN(r.p)?'-':nl(r.p,1)} ms`),
+    `Gemiddeld: ${isNaN(D)?'-':nl(D)} down / ${isNaN(U)?'-':nl(U)} up Mbit/s, ping ${isNaN(P)?'-':nl(P,1)} ms`,v.textContent,...ex.map(x=>x.join(': '))].join('\n');
+}
+const stamp=()=>new Date().toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+document.addEventListener('input',e=>{const id=e.target.id;if(!FIELDS.includes(id))return;S[id]=e.target.value;save();render();});
+$('vZoek').addEventListener('input',vl);
+/* automatische meting */
+const st=$('start');let busy=false;
+const mb=b=>b/1e6;
+const setLive=(d,u,p)=>{$('lD').innerHTML=d==null?'–':`${nl(d,0)}<small> Mbit/s</small>`;$('lU').innerHTML=u==null?'–':`${nl(u,0)}<small> Mbit/s</small>`;$('lP').innerHTML=p==null?'–':`${nl(p,1)}<small> ms</small>`;};
+const PH={latency:'Ping meten…',download:'Download meten…',upload:'Upload meten…'};
+st.addEventListener('click',async()=>{if(busy)return;busy=true;st.disabled=true;st.textContent='Bezig…';$('msg').textContent='';setLive();$('prog').style.width='3%';
+  let Eng;try{Eng=(await import('./speedtest.js')).default}catch{ $('phase').textContent='Meetmodule laadt niet. Controleer je verbinding.';busy=false;st.disabled=false;st.textContent='Start test';return}
+  const meas=[{type:'latency',numPackets:1},{type:'download',bytes:1e5,count:1,bypassMinDuration:true},{type:'latency',numPackets:20},{type:'download',bytes:1e5,count:6},{type:'download',bytes:1e6,count:6},{type:'upload',bytes:1e5,count:6},{type:'upload',bytes:1e6,count:5},{type:'download',bytes:1e7,count:5},{type:'upload',bytes:1e7,count:4},{type:'download',bytes:2.5e7,count:4},{type:'upload',bytes:2.5e7,count:3},{type:'download',bytes:1e8,count:3},{type:'upload',bytes:5e7,count:2}];
+  const e=new Eng({autoStart:false,measurements:meas,logAimApiUrl:null,abortTestDuration:60000});
+  let step=0;
+  e.onResultsChange=({type})=>{step++;$('prog').style.width=Math.min(95,4+step*7)+'%';$('phase').textContent=PH[type]||'Meten…';const x=e.results.getSummary();setLive(x.download!=null?mb(x.download):null,x.upload!=null?mb(x.upload):null,x.latency);};
+  e.onError=m=>{console.warn(m)};
+  e.onFinish=res=>{const x=res.getSummary();$('prog').style.width='100%';busy=false;st.disabled=false;st.textContent='Nog een keer';
+    if(x.download==null&&x.upload==null){$('phase').textContent='Meting mislukt. Heb je bereik? Probeer het nog een keer.';return}
+    const t=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+    S.runs.push({d:x.download!=null?mb(x.download):NaN,u:x.upload!=null?mb(x.upload):NaN,p:x.latency??NaN,j:x.jitter??NaN,t});S.when=stamp();save();render();
+    $('phase').textContent=`Klaar. Jitter ${nl(x.jitter??0,1)} ms.`;};
+  e.play();});
+if(S.runs.length)st.textContent='Nog een keer';
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);$('msg').textContent='Gekopieerd. Plak het in de notitie van je werkbon.'}catch{$('msg').textContent='Kopiëren lukt hier niet. Maak een screenshot van het rapport.'}});
+$('reset').addEventListener('click',()=>{const keep={abo:S.abo,runs:[]};S=keep;save();FIELDS.forEach(f=>{$(f).value=f==='via'?'Wifi 5 GHz':(S[f]??'')});$('msg').textContent='Leeg gemaakt. Het abonnement is bewaard.';render();});
+
+/* vlan */
+const VL=[['KPN','6','4','PPPoE (internet), DHCP (tv)'],['Odido (T-Mobile)','300','640, per product','DHCP'],['Delta Fiber','100','101','DHCP'],['Caiway Fiber','100','101','DHCP'],['Tweak','34','4','DHCP'],['Online.nl (DFN)','248','','DHCP'],['Solcon','','188','DHCP'],['Freedom (Helmond)','426','424','DHCP'],['Kabel Noord','2009','','DHCP'],['SVK','3000','','DHCP']];
+function vl(){const q=$('vZoek').value.trim().toLowerCase();$('vRows').innerHTML=VL.filter(r=>!q||r[0].toLowerCase().includes(q)).map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]||'–'}</td><td>${r[2]||'–'}</td><td>${r[3]}</td></tr>`).join('')||'<tr><td colspan="4">Niet in de lijst. Check de site van de provider.</td></tr>';}
+vl();render();
+addEventListener('claude:export',e=>e.detail.setRows('#vRows',VL.map(r=>({Provider:r[0],Internet:r[1],Tv:r[2],Verbinding:r[3]}))));
+}
+</script>
+</body>
+</html>
