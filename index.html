@@ -63,6 +63,11 @@ th{font-size:13px;color:var(--mute);font-weight:700}
 .verdict{margin-top:14px;padding:10px 12px;border-radius:10px;font-weight:700;background:var(--card)}
 .verdict.ok{color:var(--ok)}.verdict.warn{color:var(--warn)}.verdict.bad{color:var(--bad)}
 .extra{margin-top:14px}
+textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;padding:10px 12px;min-height:96px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
+.wide{grid-column:1/-1}
+#wb{margin-top:20px;border:2px solid var(--ink);border-radius:16px;overflow:hidden}
+#wb .top{background:var(--acc);color:#101418;padding:12px 18px;font-weight:800;font-size:20px}
+#wbTxt{margin:0;padding:16px 18px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
 .vl{width:100%}.vl td,.vl th{text-align:left}
 @media(max-width:600px){.vl{font-size:14px}}
 </style>
@@ -71,7 +76,7 @@ th{font-size:13px;color:var(--mute);font-weight:700}
 <header>
   <h1>Field engineer portal</h1>
   <p>Meten en vastleggen voor de werkbon. Gebouwd door Thijs.</p>
-  <nav id="nav"><a href="#speedtest">Speedtest</a><a href="#ip">Mijn IP</a><a href="#vlan">VLAN</a><a href="#kabel">Kabeltest</a><a href="#onderweg">Onderweg</a></nav>
+  <nav id="nav"><a href="#speedtest">Speedtest</a><a href="#ip">Mijn IP</a><a href="#vlan">VLAN</a><a href="#kabel">Kabeltest</a><a href="#klus">Klus af</a><a href="#onderweg">Onderweg</a></nav>
 </header>
 <main>
 <section id="speedtest">
@@ -154,6 +159,26 @@ th{font-size:13px;color:var(--mute);font-weight:700}
   </dl>
   <p class="note">De UT685B toont geen VLAN, IP-adres of linksnelheid. Daarvoor heb je een netwerktester met LLDP/CDP nodig (zie VLAN). Bron: <a href="https://meters.uni-trend.com/product/ut685b/" target="_blank" rel="noopener">UNI-T UT685B</a>.</p>
 </section>
+<section id="klus">
+  <h2>Klus afronden</h2>
+  <p class="lead">Vul in wat je gedaan hebt. Je metingen van Speedtest, Mijn IP, VLAN en Kabeltest komen er vanzelf bij. Kopieer de werkbontekst en plak hem zelf in OutSmart.</p>
+  <div class="grid">
+    <label for="kl2" class="wide">Klant of adres<input id="kl2" autocomplete="off" placeholder="Zelfde als bij Speedtest"></label>
+    <label for="wMeld" class="wide">Melding<input id="wMeld" autocomplete="off" placeholder="Bijv. geen internet sinds gisteren"></label>
+    <label for="wWerk" class="wide">Uitgevoerde werkzaamheden (één per regel)<textarea id="wWerk" placeholder="ONT vervangen&#10;Patchkabel FTU vervangen"></textarea></label>
+    <label for="wLicht">Lichtniveau (dBm)<input id="wLicht" inputmode="decimal" autocomplete="off" placeholder="Bijv. -19,8"></label>
+    <label for="wMat">Materiaal<input id="wMat" autocomplete="off" placeholder="Bijv. ONT, patch SC/APC 1 m"></label>
+    <label for="wRes">Resultaat<select id="wRes"><option value="">Kies</option><option>Opgelost, werkt</option><option>Deels opgelost</option><option>Niet opgelost</option></select></label>
+    <label for="wTijd">Tijd<input id="wTijd" autocomplete="off" placeholder="Bijv. 1u15 of 09:30-10:45"></label>
+    <label for="wMeet" class="wide">Overige meetwaarden (één per regel)<textarea id="wMeet" placeholder="Spanning L-N 231 V&#10;Aardlek 22 ms"></textarea></label>
+    <label for="wVolg" class="wide">Vervolg<input id="wVolg" autocomplete="off" placeholder="Leeg laten als er niets meer hoeft"></label>
+  </div>
+  <div id="wb" aria-label="Werkbontekst"><div class="top">Werkbontekst</div><pre id="wbTxt"></pre></div>
+  <div class="out" id="wbMis"></div>
+  <div class="acts"><button id="wCopy" class="btn go" type="button">Kopieer werkbontekst</button><button id="wDos" type="button">Kopieer voor dossier</button><button id="wReset" type="button">Nieuwe klus</button></div>
+  <p class="note" id="wMsg" role="status"></p>
+  <p class="note">Kopieer voor dossier geeft een korte "klaar bij"-tekst. Plak die in de backoffice-chat, dan werkt Fleur het klantdossier bij. Alles blijft op je telefoon; de portal zet niets in OutSmart.</p>
+</section>
 <section id="onderweg">
   <h2>Deze portal onderweg openen</h2>
   <p class="lead">De portal staat op een eigen webadres. Inloggen is niet nodig, alleen bereik.</p>
@@ -176,7 +201,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 
 /* tabs */
-const tabs=['speedtest','ip','vlan','kabel','onderweg'];
+const tabs=['speedtest','ip','vlan','kabel','klus','onderweg'];
 function show(){const h=location.hash.slice(1),t=tabs.includes(h)?h:'speedtest';
   tabs.forEach(x=>$(x).classList.toggle('on',x===t));
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t));}
@@ -184,9 +209,9 @@ addEventListener('hashchange',show);show();
 
 /* speedtests */
 
-const FIELDS=['kl','plek','via','abo','ipA','ipM','ipR','ipP','vInt','vTv','vOv','vPoort','kLen','kMap','kFout','kPoe'];
+const FIELDS=['kl','plek','via','abo','ipA','ipM','ipR','ipP','vInt','vTv','vOv','vPoort','kLen','kMap','kFout','kPoe','wMeld','wWerk','wLicht','wMat','wRes','wTijd','wMeet','wVolg'];
 S.runs=S.runs||[];
-FIELDS.forEach(f=>{if(S[f]!=null)$(f).value=S[f]});
+FIELDS.forEach(f=>{if(S[f]!=null)$(f).value=S[f]});$('kl2').value=S.kl||'';
 
 const toN=s=>{const p=String(s).trim().split('.');if(p.length!==4||p.some(x=>x===''||!/^\d+$/.test(x)||+x>255))return null;return p.reduce((a,x)=>a*256+ +x,0)>>>0};
 const toIp=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
@@ -234,9 +259,27 @@ function render(){
   window.__txt=[`Meetrapport ${S.when||''}`,...[['Klant',S.kl],['Plek',S.plek],['Abonnement',abo?abo+' Mbit/s':'']].filter(x=>x[1]).map(x=>x.join(': ')),
     ...res.map(r=>`${r.n}: ${isNaN(r.d)?'-':nl(r.d,1)} down / ${isNaN(r.u)?'-':nl(r.u,1)} up Mbit/s, ping ${isNaN(r.p)?'-':nl(r.p,1)} ms`),
     ...bands.map(b=>`Gemiddeld ${b}: ${isNaN(avg('d',b))?'-':nl(avg('d',b))} down / ${isNaN(avg('u',b))?'-':nl(avg('u',b))} up Mbit/s, ping ${isNaN(avg('p',b))?'-':nl(avg('p',b),1)} ms`),v.textContent,...ex.map(x=>x.join(': '))].join('\n');
+  /* klus af */
+  const meet=[];
+  bands.forEach(b=>{const d=avg('d',b),u=avg('u',b),pp=avg('p',b);if(isNaN(d)&&isNaN(u))return;
+    meet.push(`Snelheid ${b==='Meting'?'':b+' '}(gem.): ${isNaN(d)?'-':nl(d)} down / ${isNaN(u)?'-':nl(u)} up Mbit/s, ping ${isNaN(pp)?'-':nl(pp,1)} ms`);});
+  if(res.length&&abo&&!isNaN(D))meet.push('Beoordeling snelheid: '+v.textContent);
+  const lv=parseFloat(String(S.wLicht||'').replace(',','.').replace('−','-'));
+  if(S.wLicht){let o='';if(!isNaN(lv)){const x=lv>0?-lv:lv;o=x>-8?' (te sterk, boven -8 dBm)':x<-27?' (te zwak, onder -27 dBm)':x<-25?' (grensgeval, tussen -25 en -27 dBm)':' (binnen norm GPON)';}
+    meet.push(`Lichtniveau: ${String(S.wLicht).trim()} dBm${o}`);}
+  ex.forEach(x=>meet.push(x.join(': ')));
+  String(S.wMeet||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>meet.push(x));
+  const werk=String(S.wWerk||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const t=[`Melding: ${S.wMeld||'-'}`,'Uitgevoerde werkzaamheden:',...(werk.length?werk.map(x=>'- '+x):['- ']),'Meetwaarden:',...(meet.length?meet.map(x=>'- '+x):['- geen']),
+    `Materiaal: ${S.wMat||'geen'}`,`Resultaat: ${S.wRes||'-'}`,`Vervolg: ${S.wVolg||'geen'}`];
+  if(S.wTijd)t.push(`Tijd: ${S.wTijd}`);
+  window.__wb=t.join('\n');$('wbTxt').textContent=window.__wb;
+  const mis=[];if(!S.kl)mis.push('klant');if(!S.wMeld)mis.push('melding');if(!werk.length)mis.push('werkzaamheden');if(!S.wRes)mis.push('resultaat');if(!S.wTijd)mis.push('tijd');if(!meet.length)mis.push('meetwaarden');
+  const m=$('wbMis');m.className='out '+(mis.length?'warn':'ok');m.innerHTML=mis.length?'<b>Gerrit:</b> ontbreekt nog: '+esc(mis.join(', '))+'.':'<b>Gerrit:</b> werkbon compleet.';
+  window.__dos=[`klaar bij ${S.kl||'?'}`,S.wMeld&&'melding: '+S.wMeld,werk.length&&'gedaan: '+werk.join('; '),meet.length&&'meetwaarden: '+meet.join('; '),S.wMat&&'materiaal: '+S.wMat,S.wRes&&'resultaat: '+S.wRes,S.wVolg&&'vervolg: '+S.wVolg,S.wTijd&&'tijd: '+S.wTijd].filter(Boolean).join(', ');
 }
 const stamp=()=>new Date().toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-document.addEventListener('input',e=>{const id=e.target.id;if(!FIELDS.includes(id))return;S[id]=e.target.value;save();render();});
+document.addEventListener('input',e=>{let id=e.target.id;if(id==='kl2'){id='kl';$('kl').value=e.target.value}else if(id==='kl'){$('kl2').value=e.target.value}if(!FIELDS.includes(id))return;S[id]=e.target.value;save();render();});
 $('vZoek').addEventListener('input',vl);
 /* automatische meting */
 const st=$('start');let busy=false;
@@ -271,8 +314,12 @@ st.addEventListener('click',async()=>{if(busy)return;busy=true;st.disabled=true;
   $('rap').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
 
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);$('msg').textContent='Gekopieerd. Plak het in de notitie van je werkbon.'}catch{$('msg').textContent='Kopiëren lukt hier niet. Maak een screenshot van het rapport.'}});
-$('reset').addEventListener('click',()=>{const keep={abo:S.abo,runs:[]};S=keep;save();FIELDS.forEach(f=>{$(f).value=f==='via'?'Wifi 5 en 2,4 GHz':(S[f]??'')});hint();$('msg').textContent='Leeg gemaakt. Het abonnement is bewaard.';render();});
+$('reset').addEventListener('click',()=>{const keep={abo:S.abo,runs:[]};S=keep;save();FIELDS.forEach(f=>{$(f).value=f==='via'?'Wifi 5 en 2,4 GHz':(S[f]??'')});hint();$('kl2').value='';$('msg').textContent='Leeg gemaakt. Het abonnement is bewaard.';render();});
 
+const kopie=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);$('wMsg').textContent=ok}catch{$('wMsg').textContent='Kopiëren lukt hier niet. Selecteer de tekst en kopieer hem zelf.'}};
+$('wCopy').addEventListener('click',()=>kopie(window.__wb,'Werkbontekst gekopieerd. Plak hem in OutSmart.'));
+$('wDos').addEventListener('click',()=>kopie(window.__dos,'Gekopieerd. Plak het in de backoffice-chat voor het dossier.'));
+$('wReset').addEventListener('click',()=>{['wMeld','wWerk','wLicht','wMat','wRes','wTijd','wMeet','wVolg'].forEach(f=>{delete S[f];$(f).value=''});save();render();$('wMsg').textContent='Klusvelden leeg gemaakt. Metingen staan nog bij Speedtest.'});
 /* vlan */
 const VL=[['KPN','6','4','PPPoE (internet), DHCP (tv)'],['Odido (T-Mobile)','300','640, per product','DHCP'],['Delta Fiber','100','101','DHCP'],['Caiway Fiber','100','101','DHCP'],['Tweak','34','4','DHCP'],['Online.nl (DFN)','248','','DHCP'],['Solcon','','188','DHCP'],['Freedom (Helmond)','426','424','DHCP'],['Kabel Noord','2009','','DHCP'],['SVK','3000','','DHCP']];
 function vl(){const q=$('vZoek').value.trim().toLowerCase();$('vRows').innerHTML=VL.filter(r=>!q||r[0].toLowerCase().includes(q)).map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]||'–'}</td><td>${r[2]||'–'}</td><td>${r[3]}</td></tr>`).join('')||'<tr><td colspan="4">Niet in de lijst. Check de site van de provider.</td></tr>';}
