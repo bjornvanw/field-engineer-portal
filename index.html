@@ -119,9 +119,10 @@ th{font-size:13px;color:var(--mute);font-weight:700}
     <label for="ipA">IP-adres<input id="ipA" inputmode="decimal" autocomplete="off" placeholder="192.168.1.23"></label>
     <label for="ipM">Subnetmasker<input id="ipM" inputmode="decimal" autocomplete="off" placeholder="255.255.255.0"></label>
     <label for="ipR">Router (gateway)<input id="ipR" inputmode="decimal" autocomplete="off" placeholder="192.168.1.1"></label>
-    <label for="ipP">Publiek IP<input id="ipP" inputmode="decimal" autocomplete="off" placeholder="Zie knop hieronder"></label>
+    <label for="ipP">Publiek IP<input id="ipP" inputmode="decimal" autocomplete="off" placeholder="Wordt opgehaald"></label>
   </div>
-  <div class="acts"><a class="btn" href="https://ipinfo.io/what-is-my-ip" target="_blank" rel="noopener">Publiek IP opzoeken</a></div>
+  <div class="acts"><button id="ipFetch" class="btn go" type="button">Publiek IP ophalen</button><a class="btn" href="https://ipinfo.io/what-is-my-ip" target="_blank" rel="noopener">Op ipinfo.io kijken</a></div>
+  <p class="note" id="ipFetchMsg" role="status"></p>
   <div class="out" id="ipOut"></div>
   <p class="note">Wat je hier invult, komt ook in het meetrapport op het tabblad Speedtest.</p>
 </section>
@@ -319,5 +320,21 @@ $('gTech').addEventListener('change',oordeel);$('gDb').addEventListener('input',
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script>
+{
+/* Publiek IP automatisch ophalen (ipify, geen account nodig) */
+const $=id=>document.getElementById(id),b=$('ipFetch'),m=$('ipFetchMsg');
+async function haal(stil){b.disabled=true;m.textContent='Ophalen…';
+  try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch('https://api.ipify.org?format=json',{signal:ctl.signal,cache:'no-store'});clearTimeout(t);
+    const ip=String((await r.json()).ip||'');if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip))throw 0;
+    const f=$('ipP');f.value=ip;f.dispatchEvent(new Event('input',{bubbles:true}));m.textContent='Publiek IP opgehaald via api.ipify.org.';}
+  catch{m.textContent=stil?'':'Ophalen lukt niet (geen bereik of alleen IPv6). Gebruik de knop ernaast.'}
+  b.disabled=false;}
+b.addEventListener('click',()=>haal(false));
+const auto=()=>{if(location.hash==='#ip'&&!$('ipP').value)haal(true)};
+addEventListener('hashchange',auto);auto();
+}
+</script>
 </body>
 </html>
