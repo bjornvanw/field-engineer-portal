@@ -245,9 +245,11 @@ const setLive=(d,u,p)=>{$('lD').innerHTML=d==null?'–':`${nl(d,0)}<small> Mbit/
 const PH={latency:'Ping meten…',download:'Download meten…',upload:'Upload meten…'};
 const RONDES=3;
 function ronde(Eng,i,naam,offset,totaal){return new Promise(res=>{
-  const meas=[{type:'latency',numPackets:1},{type:'download',bytes:1e5,count:1,bypassMinDuration:true},{type:'latency',numPackets:20},{type:'download',bytes:1e5,count:6},{type:'download',bytes:1e6,count:6},{type:'upload',bytes:1e5,count:6},{type:'upload',bytes:1e6,count:5},{type:'download',bytes:1e7,count:5},{type:'upload',bytes:1e7,count:4},{type:'download',bytes:2.5e7,count:4},{type:'upload',bytes:2.5e7,count:3},{type:'download',bytes:1e8,count:3},{type:'upload',bytes:5e7,count:2}];
-  const e=new Eng({autoStart:false,measurements:meas,logAimApiUrl:null,abortTestDuration:60000});let step=0;
-  e.onResultsChange=({type})=>{step++;$('prog').style.width=Math.min(99,((offset*RONDES)+i+Math.min(.95,step/14))/(RONDES*totaal)*100)+'%';$('phase').textContent=`${naam}, ronde ${i+1} van ${RONDES}: ${(PH[type]||'meten…').toLowerCase()}`;const x=e.results.getSummary();setLive(x.download!=null?mb(x.download):null,x.upload!=null?mb(x.upload):null,x.latency);};
+  const meas=i===0?[{type:'latency',numPackets:1},{type:'download',bytes:1e5,count:1,bypassMinDuration:true},{type:'latency',numPackets:10},{type:'download',bytes:1e6,count:4},{type:'upload',bytes:1e6,count:3},{type:'download',bytes:1e7,count:4},{type:'upload',bytes:1e7,count:3},{type:'download',bytes:5e7,count:3},{type:'upload',bytes:2.5e7,count:2},{type:'download',bytes:1e8,count:2}]
+    :[{type:'latency',numPackets:8},{type:'download',bytes:1e7,count:3,bypassMinDuration:true},{type:'upload',bytes:1e7,count:2,bypassMinDuration:true},{type:'download',bytes:5e7,count:3},{type:'upload',bytes:2.5e7,count:2},{type:'download',bytes:1e8,count:2}];
+  /* ronde 1 bouwt op vanaf klein; ronde 2 en 3 starten direct groot: scheelt tijd */
+  const e=new Eng({autoStart:false,measurements:meas,logAimApiUrl:null,abortTestDuration:25000,abortRequestDuration:8000,measureDownloadLoadedLatency:false,measureUploadLoadedLatency:false});let step=0;
+  e.onResultsChange=({type})=>{step++;$('prog').style.width=Math.min(99,((offset*RONDES)+i+Math.min(.95,step/(i===0?10:6)))/(RONDES*totaal)*100)+'%';$('phase').textContent=`${naam}, ronde ${i+1} van ${RONDES}: ${(PH[type]||'meten…').toLowerCase()}`;const x=e.results.getSummary();setLive(x.download!=null?mb(x.download):null,x.upload!=null?mb(x.upload):null,x.latency);};
   e.onError=m=>console.warn(m);
   e.onFinish=r=>res(r.getSummary());e.play();});}
 const wacht=()=>new Promise(res=>{$('sw').hidden=false;$('sw').scrollIntoView({block:'center'});const go=ok=>{$('sw').hidden=true;$('swGo').onclick=$('swSkip').onclick=null;res(ok)};$('swGo').onclick=()=>go(true);$('swSkip').onclick=()=>go(false);});
