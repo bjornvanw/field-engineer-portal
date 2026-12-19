@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Field engineer portal</title>
 <meta name="claude:search" content="Een portal voor field engineers op de telefoon: met één knop een snelheidstest op 5 en 2,4 GHz draaien en de uitkomsten samenvoegen tot één meetrapport voor een screenshot in de werkbon, het eigen IP-adres en subnet uitrekenen, en VLAN-gegevens per provider opzoeken. Hi-vis oranje kop met tabbladen. Ook wel kabeltest, speedtest-rapport, netwerk-toolbox of monteursportaal.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FE portal">
+<meta name="theme-color" content="#ff6a00">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -171,6 +176,7 @@ th{font-size:13px;color:var(--mute);font-weight:700}
     <li>Open het adres in Safari.</li>
     <li>Tik op het deel-icoon en kies <b>Zet op beginscherm</b>. Je krijgt een eigen icoon, net als een app.</li>
     <li>Wat je invult en je metingen blijven op je telefoon bewaard tot je op Nieuwe meting tikt.</li>
+    <li>Eén keer geopend met bereik, dan opent de portal ook in een kelder zonder bereik. Alleen de speedtest heeft internet nodig.</li>
   </ol>
   <h3>Hoe de meting werkt</h3>
   <p>De portal meet tegen het dichtstbijzijnde datacenter van Cloudflare, met dezelfde meetmethode als <a href="https://speed.cloudflare.com" target="_blank" rel="noopener">speed.cloudflare.com</a>. Speedtest.net en Speedtest.nl laten zich niet vanuit een andere pagina starten, daarom meet de portal zelf.</p>
@@ -312,5 +318,6 @@ try{const d=JSON.parse(localStorage.getItem(K));if(d){$('gTech').value=d.t||'gpo
 $('gTech').addEventListener('change',oordeel);$('gDb').addEventListener('input',oordeel);oordeel();
 }
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
