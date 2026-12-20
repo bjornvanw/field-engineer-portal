@@ -381,5 +381,22 @@ function advies(){let S={};try{S=JSON.parse(localStorage.getItem('fe-portal-site
 new MutationObserver(advies).observe($('rRows'),{childList:true});advies();
 }
 </script>
+<script>
+{
+/* PoE- en kabellengte-uitleg bij de UT685B-waarden (Daan) */
+const $=id=>document.getElementById(id),o=document.createElement('div');o.className='out';o.id='kUitleg';
+$('kPoe').closest('.grid').after(o);
+function uitleg(){const v=parseFloat(String($('kPoe').value).replace(',','.')),L=parseFloat(String($('kLen').value).replace(',','.')),map=$('kMap').value,t=[];let c='ok';
+  if(!isNaN(v)){if(v<5)t.push('Geen PoE op deze poort.');
+    else if(v<36){t.push(`${v} V is te laag voor standaard PoE (802.3af/at/bt: 44 tot 57 V aan de switch). Passieve PoE (12 of 24 V) of een defecte injector?`);c='warn'}
+    else if(v<=57)t.push(`${v} V: standaard PoE aanwezig. Let op het budget van de switch bij camera's en accesspoints.`);
+    else{t.push(`${v} V is hoger dan de PoE-norm (max 57 V). Niet aansluiten op gewone apparatuur.`);c='bad'}}
+  if(!isNaN(L)){if(L>100){t.push(`${L} m is langer dan de 100 m die Ethernet toestaat: verwacht linkproblemen of terugval naar 100 Mbit/s.`);c=c==='bad'?c:'warn'}
+    else if(L>90)t.push(`${L} m: dicht tegen de grens van 100 m (90 m vast + patchkabels).`)}
+  if(/Open|Kortsluiting|Gekruist/.test(map)){t.push(`Wiremap: ${map.toLowerCase()}. Kijk op de UT685B naar de afstand van de fout en controleer daar connector of las.`);c='bad'}
+  o.hidden=!t.length;o.className='out '+c;o.innerHTML=t.map(x=>'<p style="margin:4px 0">'+x.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))+'</p>').join('');}
+['kPoe','kLen','kMap'].forEach(i=>$(i).addEventListener('input',uitleg));$('kMap').addEventListener('change',uitleg);uitleg();
+}
+</script>
 </body>
 </html>
