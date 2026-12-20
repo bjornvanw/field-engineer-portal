@@ -282,7 +282,7 @@ function ronde(Eng,i,naam,offset,totaal){return new Promise(res=>{
   e.onError=m=>console.warn(m);
   e.onFinish=r=>res(r.getSummary());e.play();});}
 const wacht=()=>new Promise(res=>{$('sw').hidden=false;$('sw').scrollIntoView({block:'center'});const go=ok=>{$('sw').hidden=true;$('swGo').onclick=$('swSkip').onclick=null;res(ok)};$('swGo').onclick=()=>go(true);$('swSkip').onclick=()=>go(false);});
-const hint=()=>{const m=$('via').value;$('hint').textContent=/5 en 2,4/.test(m)?'Begin verbonden met het 5 GHz-netwerk. Halverwege vraagt de portal je over te stappen naar 2,4 GHz.':/Kabel/.test(m)?'Sluit je telefoon aan met een USB-C-netwerkadapter en zet wifi uit.':'De portal meet op het netwerk waar je nu op zit.'};
+const hint=()=>{const m=$('via').value;$('hint').textContent=/5 en 2,4/.test(m)?'Begin verbonden met het 5 GHz-netwerk. Halverwege piept de portal en vraagt hij je over te stappen naar 2,4 GHz. Het scherm blijft aan tijdens de test.':/Kabel/.test(m)?'Sluit je telefoon aan met een USB-C-netwerkadapter en zet wifi uit.':'De portal meet op het netwerk waar je nu op zit.'};
 $('via').addEventListener('change',hint);hint();
 async function band(Eng,naam,offset,totaal){const out=[];
   for(let i=0;i<RONDES;i++){const x=await ronde(Eng,i,naam,offset,totaal);if(x.download==null&&x.upload==null)continue;
@@ -346,6 +346,21 @@ async function haal(stil){b.disabled=true;m.textContent='Ophalen…';
 b.addEventListener('click',()=>haal(false));
 const auto=()=>{if(location.hash==='#ip'&&!$('ipP').value)haal(true)};
 addEventListener('hashchange',auto);auto();
+}
+</script>
+<script>
+{
+/* Scherm blijft aan tijdens de test, en een piepje als je iets moet doen of de test klaar is */
+const $=id=>document.getElementById(id),ph=$('phase');let lock=null,ac=null,last='';
+const piep=(n=1)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*0.25;o.frequency.value=n>1?880:660;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.2);}}catch{}};
+const vast=async()=>{try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null);}}catch{}};
+const los=()=>{try{lock&&lock.release()}catch{}lock=null};
+$('start').addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}vast();},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('start').disabled)vast();});
+new MutationObserver(()=>{const t=ph.textContent;if(t===last)return;last=t;
+  if(/^Wacht op overstap/.test(t))piep(2);
+  else if(/^Klaar/.test(t)){piep(3);los();}
+  else if(/mislukt|laadt niet/.test(t))los();}).observe(ph,{childList:true,characterData:true,subtree:true});
 }
 </script>
 </body>
