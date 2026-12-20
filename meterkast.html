@@ -465,7 +465,8 @@ function draw(){normalize();number();
 
 /* ---------- echte bedrading ---------- */
 const hasN=id=>id==='net'||['hs','als','ovs','ala'].includes(ty(id)?.kind);
-const inBottom=id=>['grp','ala'].includes(ty(id)?.kind);
+/* automaten: voeding boven, groep onder. Aardlek: voeding onder, uitgang boven naar de kamrail */
+const inBottom=id=>ty(id)?.kind==='als';
 function poleCols(id){if(id==='net')return S.fase==='3'?{L1:[0,.5],L2:[1,.5],L3:[2,.5],N:[3,.5]}:{L:[0,.5],N:[1,.5]};
   const t=ty(id);if(t.kind==='grp'){if(t.p===1)return{L:[0,.5]};if(t.p===2)return{A:[0,.5],B:[1,.5]};return{L1:[0,.5],L2:[1,.5],L3:[2,.5]}}
   if(t.kind==='ala'&&t.te===1)return{L:[0,.28],N:[0,.74]};if(t.p===3)return{L1:[0,.5],L2:[1,.5],L3:[2,.5],N:[3,.5]};return{L:[0,.5],N:[1,.5]}}
@@ -480,7 +481,7 @@ function screw(id,key,side){const el=GEO.k.querySelector(`[data-id="${id}"]`);if
   const row=id==='net'?-1:S.rails.find(r=>r.items.some(i=>i.id===id))?.r;
   return side==='top'?{x,y:b.t+10,e:b.t-7,g:row-1,row,side}:{x,y:b.b-10,e:b.b+7,g:row,row,side}}
 const inSide=id=>inBottom(id)?'bot':'top';
-const outSide=id=>id==='net'?'bot':(inBottom(id)?'top':'bot');
+const outSide=id=>id==='net'?'bot':(ty(id)?.kind==='als'?'top':'bot');
 /* alle aders: voeding -> component, per pool; max 2 per schroef, daarna doorlussen */
 function physical(){kamRuns();const order={};all().forEach((i,n)=>order[i.id]=n);const cond=[];
   S.wires.forEach(w=>{if(KR[w.t]===w.f)return;let tph=phases(w.t);if(!tph.length)tph=['L1'];
@@ -513,12 +514,12 @@ function drawWires(){const wb=$('wb'),wt=$('wt');if(!wb)return;const k=$('kast')
     l.forEach(([c,w])=>{const x=s.x+(c['d'+w]||0);front+=`<line x1="${x}" y1="${s.e}" x2="${x}" y2="${s.y+dir*8}" stroke="${col(c)}" stroke-width="2.2"/>`});
     const fw=twin?7:4.6,y1=s.y+dir*3,y2=s.y+dir*9;front+=`<rect x="${s.x-fw/2}" y="${Math.min(y1,y2)}" width="${fw}" height="6" rx="1" fill="#ffd400" stroke="#b39500" stroke-width=".7"/><rect x="${s.x-1.2}" y="${Math.min(s.y,y1)}" width="2.4" height="3" fill="#c0c4c8"/>`});
   /* kamrails */
-  kamRuns().forEach(({als,run})=>{const keys=[...new Set(run.flatMap(g=>phases(g.id).map(ph=>pkey(als.id,ph))))];const a=screw(als.id,keys[0]||'L','bot');const lastG=run.at(-1);const pcs=poleCols(lastG.id);const b=screw(lastG.id,Object.keys(pcs).at(-1),'bot');if(!a||!b)return;
+  kamRuns().forEach(({als,run})=>{const keys=[...new Set(run.flatMap(g=>phases(g.id).map(ph=>pkey(als.id,ph))))];const a=screw(als.id,keys[0]||'L','top');const lastG=run.at(-1);const pcs=poleCols(lastG.id);const b=screw(lastG.id,Object.keys(pcs).at(-1),'top');if(!a||!b)return;
     const y=a.y,x1=a.x-4,x2=b.x+4,f3=S.fase==='3'&&phases(als.id).length===3;
     front+=`<rect x="${x1}" y="${y-5}" width="${x2-x1}" height="10" rx="2" fill="#8b9198" stroke="#5f656b" stroke-width=".8"/>`;
-    const teeth=[...keys.map(k=>screw(als.id,k,'bot')),...run.flatMap(g=>Object.keys(poleCols(g.id)).map(k=>screw(g.id,k,'bot')))];
+    const teeth=[...keys.map(k=>screw(als.id,k,'top')),...run.flatMap(g=>Object.keys(poleCols(g.id)).map(k=>screw(g.id,k,'top')))];
     teeth.forEach(t=>{if(t)front+=`<rect x="${t.x-2}" y="${y-3}" width="4" height="6" fill="#c8893a"/>`});
-    front+=`<text x="${x2-4}" y="${y+14}" text-anchor="end" fill="#3a3f45" style="font:800 8px Manrope,sans-serif">${f3?'kamrail 3F':'kamrail'}</text>`});
+    if(f3)front+=`<text x="${x2-5}" y="${y+2.5}" text-anchor="end" fill="#fff" style="font:800 7px Manrope,sans-serif;stroke:none">3F</text>`});
   wb.innerHTML=back;wt.innerHTML=front+'<path id="tmp" fill="none" stroke="#ff6a00" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>';
   $('wleg').innerHTML=`<span style="--c:#17191c">fase${S.fase==='3'?' (L1, L2, L3)':''}</span><span style="--c:#1d5bd8">nul</span><span style="--c:#ffd400">adereindhuls</span><span style="--c:#8b9198">kamrail</span>`}
 function drawWpan(){const p=$('wpan');if(!wiring||!wsel||(wsel!=='net'&&!item(wsel))){p.hidden=true;return}p.hidden=false;
