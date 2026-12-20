@@ -63,35 +63,38 @@ input,select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px
 #kwrap{overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
 #kast{position:relative;display:inline-block;min-width:100%;color:#1f2328;padding:2px}
 .encs{display:flex;gap:6px;align-items:stretch}
-.enc{position:relative;background:linear-gradient(#f4f5f2,#e4e6e1);border:1px solid #b8bcb4;border-radius:10px;padding:8px 8px 4px;box-shadow:inset 0 0 0 3px #fbfbf9,0 6px 20px rgba(0,0,0,.12)}
-.enchd{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:800;color:#6b7580;margin:0 2px 4px}
+.enc{position:relative;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(135deg,#d6d9dc,#bfc3c7 35%,#d3d6d9 55%,#b9bdc1);border:1px solid #a7aaa4;border-radius:14px;padding:14px 12px 6px;box-shadow:inset 0 0 0 7px #f4f4f1,inset 0 0 0 8px #c4c7c1,inset 0 6px 14px rgba(0,0,0,.25),0 12px 26px rgba(0,0,0,.25)}
+.enchd{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:800;color:#4d555d;margin:0 2px 6px}
 .enchd a{color:#c62828}
 .addk{flex:none;width:26px;border:2px dashed #b8bcb4;border-radius:10px;background:transparent;color:#6b7580;font-size:18px;font-weight:800;padding:0;min-height:0;cursor:pointer}
 .addk:hover{border-color:var(--acc);color:var(--acc)}
 .kop{display:flex;align-items:center;gap:10px;margin:0 0 70px 34px}
-.m.net{width:auto;height:46px;padding:0 12px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(#3a3f46,#23272c);color:#fff;border:1px solid #111;border-radius:6px;font-size:11px;font-weight:700}
-.m.net b{font-size:13px;font-family:ui-monospace,Menlo,monospace;background:#9fd19a;color:#16301a;padding:0 5px;border-radius:2px;margin-bottom:2px}
+.m.net{width:auto;height:50px;padding:0 12px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(#e9eae6,#cfd1cc);color:#2b2f33;border:1px solid #8f928b;border-radius:6px;font-size:11px;font-weight:800;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.m.net::after{display:none}
+.m.net b{font-size:13px;font-family:ui-monospace,Menlo,monospace;background:linear-gradient(#a9d8a3,#8cc486);color:#16301a;padding:0 5px;border-radius:2px;margin-bottom:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
 .kinfo{font-size:12px;font-weight:700;color:#5f6b76}
 .rij{margin:0 0 84px}
 .rij:last-child{margin-bottom:34px}
 .rij .lab{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:#6b7580;margin:0 2px 3px}
 .rij .lab a{color:#c62828}
-.track{position:relative;display:flex;height:112px;border-radius:4px;background:repeating-linear-gradient(90deg,#e9eae6 0 calc(var(--u) - 1px),#c7cac3 calc(var(--u) - 1px) var(--u));box-shadow:inset 0 0 0 3px #fafaf8,inset 0 0 0 4px #b3b7af,inset 0 3px 6px rgba(0,0,0,.12)}
+.track{position:relative;display:flex;height:112px;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(40,44,48,.55) 6px 12px) 0 50%/100% 7px no-repeat,linear-gradient(transparent calc(50% - 18px),#8f959b calc(50% - 18px),#eef0f2 calc(50% - 15px),#c3c8cd calc(50% - 4px),#a9afb5 calc(50% + 12px),#7b8187 calc(50% + 18px),transparent calc(50% + 18px))}
 .strip{position:relative;z-index:2;display:flex;height:20px;margin-bottom:3px;background:#fbf9ef;border:1px solid #cfccbd;border-radius:3px;font-size:11px;font-weight:800;color:#24282d;overflow:hidden}
 .strip span{flex:none;display:flex;align-items:center;justify-content:center;border-right:1px dotted #c5c2b2;box-shadow:inset 0 -4px 0 var(--sc,transparent);white-space:nowrap;overflow:hidden}
 /* modules */
-.m{position:relative;z-index:1;flex:none;height:112px;border-radius:3px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:linear-gradient(90deg,#f3f3ef,#fdfdfb 40%,#ecece7);border:1px solid #a9aca4;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.25)}
-.m .sc{position:absolute;left:0;right:0;height:12px;background:radial-gradient(circle,#c3c7cb 0 2.6px,#6c7176 2.7px 3.6px,transparent 4px) 0 0/var(--u) 12px repeat-x}
+.m{position:relative;z-index:1;flex:none;height:112px;border-radius:3px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:linear-gradient(90deg,rgba(0,0,0,.07),transparent 18%,transparent 82%,rgba(0,0,0,.09)),linear-gradient(#fbfbf8 0,#f3f3ee 30%,#ecece6 70%,#e0e0d9 100%);border:1px solid #9a9d96;box-shadow:inset 0 1px 0 #fff,0 3px 5px rgba(0,0,0,.35),0 1px 1px rgba(0,0,0,.3)}
+.m::after{content:"";position:absolute;left:8%;right:8%;top:30px;height:1px;background:rgba(0,0,0,.12);box-shadow:0 52px 0 rgba(0,0,0,.12)}
+.m .sc{position:absolute;left:1px;right:1px;height:12px;border-radius:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fbfcfd'/%3E%3Cstop offset='.55' stop-color='%23aab0b6'/%3E%3Cstop offset='1' stop-color='%23646a70'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='10' cy='7' r='5.4' fill='%231c1e21'/%3E%3Ccircle cx='10' cy='7' r='4.4' fill='url(%23g)'/%3E%3Cpath d='M7 9.6 13 4.4' stroke='%234a4f55' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M7.6 9.9 13.4 4.9' stroke='%23ffffff' stroke-opacity='.5' stroke-width='.5'/%3E%3C/svg%3E") 0 0/var(--u) 12px repeat-x,linear-gradient(#3d4146,#5a5f65);box-shadow:inset 0 1px 2px rgba(0,0,0,.7)}
 .m .sc.t{top:4px}.m .sc.b{bottom:4px}
 .m .br{position:absolute;bottom:34px;left:0;right:0;text-align:center;font:800 7px/1 Manrope,sans-serif;color:#e2001a;letter-spacing:.02em}
 .m .rt{position:absolute;top:19px;left:0;right:0;text-align:center;font-weight:800;font-size:9px;letter-spacing:-.02em;color:#1f2328;white-space:nowrap;overflow:hidden}
-.m .lv{position:absolute;top:34px;left:24%;right:24%;height:42px;background:#34373c;border-radius:3px;box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
-.m .lv i{position:absolute;left:1px;right:1px;top:2px;height:19px;border-radius:2px;background:linear-gradient(#5b5f66,#25282c)}
-.m.k-hs .lv i{background:linear-gradient(#e8483e,#a3221a)}
-.m.k-als,.m.k-ala{background:linear-gradient(90deg,#eef3f8,#fbfdff 40%,#e6ecf2)}
-.m .tb{position:absolute;bottom:20px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:#2563c9;color:#fff;font-size:7.5px;font-weight:800;line-height:12px;text-align:center;box-shadow:0 1px 1px rgba(0,0,0,.4)}
-.m.k-ovs{background:linear-gradient(90deg,#e2e3de,#f0f1ec 40%,#d9dad4)}
-.m .win{position:absolute;top:38px;left:10%;right:10%;height:30px;border-radius:3px;background:#2d3136;overflow:hidden}
+.m .lv{position:absolute;top:36px;left:22%;right:22%;height:40px;background:linear-gradient(#17191c,#2c2f33);border-radius:3px;box-shadow:inset 0 2px 5px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.8)}
+.m .lv i{position:absolute;left:1px;right:1px;top:2px;height:20px;border-radius:2px 2px 3px 3px;background:repeating-linear-gradient(#0000 0 3px,rgba(255,255,255,.07) 3px 4px),linear-gradient(#70747b,#3b3e43 45%,#1e2023);box-shadow:0 3px 3px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.m .lv::after{content:"";position:absolute;left:30%;right:30%;bottom:4px;height:6px;border-radius:1px;background:linear-gradient(#e2342b,#9c1d16);box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+.m.k-hs .lv i{background:repeating-linear-gradient(#0000 0 3px,rgba(255,255,255,.1) 3px 4px),linear-gradient(#f0584e,#c32b21 45%,#8e1912)}
+.m.k-als,.m.k-ala{background:linear-gradient(90deg,rgba(0,0,0,.07),transparent 18%,transparent 82%,rgba(0,0,0,.09)),linear-gradient(#fbfcfd 0,#f1f4f7 35%,#e7ebef 100%)}
+.m .tb{position:absolute;bottom:20px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fb0ff,#2563c9 55%,#153e86);color:#fff;font-size:7.5px;font-weight:800;line-height:12px;text-align:center;box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.m.k-ovs{background:linear-gradient(90deg,rgba(0,0,0,.08),transparent 20%,transparent 80%,rgba(0,0,0,.1)),linear-gradient(#e9eae5,#d7d8d2)}
+.m .win{position:absolute;top:38px;left:10%;right:10%;height:30px;border-radius:3px;background:linear-gradient(#202326,#3a3e43);box-shadow:inset 0 2px 4px rgba(0,0,0,.8);overflow:hidden}
 .m .win::after{content:"";position:absolute;inset:8px 0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--u)*.25),#36c76f calc(var(--u)*.25) calc(var(--u)*.75),transparent calc(var(--u)*.75) var(--u))}
 .m.sel{outline:3px solid var(--acc);outline-offset:1px;z-index:2}
 .m.pend{outline:3px dashed var(--acc);outline-offset:1px;z-index:2}
@@ -107,7 +110,7 @@ body.dragging #trash{display:block}
 /* draden */
 #wb,#wt{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 #wb{z-index:0}#wt{z-index:4}
-body.wiring .m{cursor:crosshair}
+body.wiring .m,body.kamming .m{cursor:crosshair}
 #wt text{font:800 10px Manrope,system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:3px}
 .wleg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--mute);margin-top:8px}
 .wleg span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:5px}
@@ -143,6 +146,7 @@ body.wiring .m{cursor:crosshair}
   <div class="seg" role="group" aria-label="Modus">
     <button id="mPlace" type="button" aria-pressed="true">Plaatsen</button>
     <button id="mWire" type="button" aria-pressed="false">Bedraden</button>
+    <button id="mKam" type="button" aria-pressed="false">Kamrail</button>
   </div>
   <a class="pill" id="stat" href="#chkCard"><i></i><span>Controle</span></a>
   <span class="sp"></span>
@@ -159,7 +163,6 @@ body.wiring .m{cursor:crosshair}
         <label for="mkMerk">Componenten<select id="mkMerk"><option value="alg">Algemeen</option><option value="abb">ABB System pro M</option></select></label>
         <label for="mkSerie" id="mkSerieL">ABB-serie automaten<select id="mkSerie"><option value="S200">S200 (6 kA)</option><option value="SH200">SH200 (6 kA, woning)</option><option value="S200M">S200M (10 kA)</option></select></label>
         <label for="mkKast">Kast, 12 modules<select id="mkKast"></select></label>
-        <label for="mkKam">Kamrails<select id="mkKam"><option value="1">Aan</option><option value="0">Uit</option></select></label>
       </div>
       <div class="row" style="margin-top:10px"><button id="addL" type="button">+ Kast links</button><button id="addR" type="button">+ Kast rechts</button><button id="nieuw" type="button" class="ghost">Nieuwe kast</button></div>
     </section>
@@ -175,6 +178,7 @@ body.wiring .m{cursor:crosshair}
       <h2><span>Groepenkast</span><span id="kvrij"></span></h2>
       <div id="kwrap"><div id="kast"></div></div>
       <div id="trash">Hierheen slepen om te verwijderen</div>
+      <div class="row" id="kamBar" hidden style="margin-top:8px"><label for="kType" style="min-width:160px">Kamrail<select id="kType"><option value="1">1-fase</option><option value="3">3-fase</option></select></label><button id="kamAuto" type="button">Kamrails automatisch</button><button id="kamClear" type="button" class="danger">Alle kamrails weg</button></div>
       <div class="wleg" id="wleg"></div>
       <p class="note" id="modeNote">Sleep componenten op hun plek. Tik op een automaat om hem te benoemen.</p>
     </section>
@@ -188,7 +192,6 @@ body.wiring .m{cursor:crosshair}
         <label for="eKar" id="eKarL">Karakteristiek<select id="eKar"></select></label>
         <label for="eIn" id="eInL">Stroom<select id="eIn"></select></label>
         <label for="eTyp" id="eTypL">Aardlektype<select id="eTyp"><option value="A">Type A</option><option value="F">Type F</option><option value="B">Type B</option><option value="AC">Type AC</option></select></label>
-        <label for="eKam" id="eKamL">Kamrail naar de groepen<select id="eKam"><option value="1">Aan</option><option value="0">Uit</option></select></label>
         <label for="eIdn" id="eIdnL">Gevoeligheid<select id="eIdn"><option value="30">30 mA</option><option value="100">100 mA</option><option value="300">300 mA</option></select></label>
       </div>
       <p class="iz" id="eAbb"></p>
@@ -300,15 +303,34 @@ const defMm=t=>[10,16,25].find(m=>iz(m,poles(t))>=S.hz)||25;
 const nK=()=>Math.max(1,...S.rails.map(r=>r.k+1)),nR=()=>Math.max(1,...S.rails.map(r=>r.r+1));
 function sortRails(){S.rails.sort((a,b)=>a.r-b.r||a.k-b.k)}
 const railName=r=>nK()>1?`Kast ${r.k+1}, rij ${r.r+1}`:`Rij ${r.r+1}`;
-const kamOn=it=>it.kam===undefined||it.kam===null?S.kam!==false:!!it.kam;
-let KR={};
-function kamRuns(){KR={};const runs=[];S.rails.forEach(r=>r.items.forEach((it,ix)=>{if(T[it.t].kind!=='als'||!kamOn(it))return;const run=[];
-  for(let j=ix+1;j<r.items.length;j++){const g=r.items[j],fw=feedW(g.id);if(T[g.t].kind!=='grp'||!fw||fw.f!==it.id)break;run.push(g);KR[g.id]=it.id}
-  if(run.length)runs.push({als:it,run,rail:r})}));return runs}
-/* 3-fase kamrail: de fase volgt uit de plek (L1, L2, L3, L1, ...) */
-function kamPhases(){if(S.fase!=='3')return;const P=['L1','L2','L3'];kamRuns().forEach(({als,run})=>{if(phases(als.id).length<3)return;let pos=0;
-  run.forEach(g=>{const t=T[g.t],w=feedW(g.id);if(t.p===1)w.ph=P[pos%3];else if(t.p===2)w.ph=[P[pos%3],P[(pos+1)%3]].sort().join('');pos+=t.te})})}
-const kamFixed=id=>S.fase==='3'&&KR[id]&&phases(KR[id]).length===3;
+/* kamrails: zelf geplaatst over de bovenste schroeven van één rij */
+let KR={},KF=new Set();
+function kamSpan(k){for(const r of S.rails){const a=r.items.findIndex(i=>i.id===k.a),b=r.items.findIndex(i=>i.id===k.b);if(a>=0&&b>=0)return{rail:r,items:r.items.slice(Math.min(a,b),Math.max(a,b)+1)};if(a>=0||b>=0)return null}return null}
+function kamInfo(k){number();const sp=kamSpan(k);if(!sp)return{bad:'Op deze automaat ligt een kamrail die dan niet meer op één rij ligt. Haal de kamrail eerst weg (modus Kamrail, tik erop).'};const it=sp.items;
+  if(it.length<2)return{bad:'Een kamrail verbindt minimaal twee componenten.'};
+  const hb=it.find(i=>['hs','ovs'].includes(T[i.t].kind));if(hb)return{bad:`${cap(T[hb.t].n)} hoort niet op een kamrail met groepen. Sluit die aan met losse draden.`};
+  const als=it.filter(i=>T[i.t].kind==='als');if(als.length>1)return{bad:'Twee aardlekschakelaars op één kamrail zijn doorverbonden: dan beveiligt elk aardlek niet meer alleen zijn eigen groepen.'};
+  const mem=it.filter(i=>T[i.t].kind!=='als');let src=als[0]?.id||null;
+  if(!src){const fs=[...new Set(mem.map(i=>feedW(i.id)?.f).filter(Boolean))];if(fs.length>1)return{bad:`Op deze kamrail zitten groepen van ${fs.map(naam).join(' en ')}. Eén kamrail mag maar één voeding hebben.`};src=fs[0]||null}
+  else{const o=mem.find(i=>feedW(i.id)&&feedW(i.id).f!==src);if(o)return{bad:`${cap(naam(o.id))} wordt gevoed door ${naam(feedW(o.id).f)}, maar ligt op de kamrail van ${naam(src)}. Dat verbindt twee voedingen met elkaar.`}}
+  const f3=k.p===3;
+  if(f3&&S.fase!=='3')return{bad:'Een 3-fase kamrail heeft een 3-fase aansluiting nodig.'};
+  if(f3&&src&&phases(src).length&&phases(src).length<3)return{bad:`Een 3-fase kamrail heeft een 3-fase voeding nodig, maar ${naam(src)} levert één fase. Kies een 1-fase kamrail.`};
+  if(!f3&&mem.some(i=>T[i.t].p>1))return{bad:'Op een 1-fase kamrail passen geen 2- of 3-fase groepen. Kies een 3-fase kamrail.'};
+  if(src&&T[item(src)?.t]?.kind==='als'){const n=kidsW(src).filter(x=>ty(x.t)?.kind==='grp').length+mem.filter(i=>T[i.t].kind==='grp'&&!feedW(i.id)).length;if(n>4)return{bad:`Dan krijgt ${naam(src)} ${n} eindgroepen. Maximaal 4 eindgroepen per aardlekschakelaar (NEN 1010, woningen).`}}
+  return{src,mem,als:als[0]||null,rail:sp.rail,items:it,f3}}
+function kamRuns(){KR={};const out=[];(S.kams||[]).forEach(k=>{const r=kamInfo(k);if(r.bad)return;r.k=k;
+  r.entry=r.als?r.als.id:(r.mem.find(i=>feedW(i.id))?.id||null);r.mem.forEach(i=>{if(i.id!==r.entry&&r.src)KR[i.id]=r.src});out.push(r)});return out}
+const kamBad=()=>{for(const k of S.kams||[]){const r=kamInfo(k);if(r.bad)return r.bad}return null};
+const kamOf=id=>(S.kams||[]).find(k=>kamSpan(k)?.items.some(i=>i.id===id));
+/* fase volgt de kamrail: 3-fase L1, L2, L3, L1 ... per module; 1-fase: één fase */
+function kamPhases(){KF=new Set();if(S.fase!=='3')return;const P=['L1','L2','L3'];kamRuns().forEach(r=>{if(!r.src)return;
+  if(r.f3){let pos=0;r.mem.forEach(g=>{const t=T[g.t],w=feedW(g.id);if(w){if(t.p===1)w.ph=P[pos%3];else if(t.p===2)w.ph=[P[pos%3],P[(pos+1)%3]].sort().join('');KF.add(g.id)}pos+=t.te})}
+  else{const ph=r.als?(phases(r.als.id).length===3?'L1':null):(feedW(r.entry)?.ph||null);if(ph)r.mem.forEach(g=>{const w=feedW(g.id);if(w&&g.id!==r.entry&&T[g.t].p===1&&needsPh(w)){w.ph=ph;KF.add(g.id)}});if(r.als&&ph)r.mem.forEach(g=>KF.add(g.id))}})}
+const kamFixed=id=>KF.has(id);
+function autoKams(){S.kams=S.kams||[];S.rails.forEach(r=>r.items.forEach((it,ix)=>{if(T[it.t].kind!=='als')return;let last=null;
+  for(let j=ix+1;j<r.items.length;j++){const g=r.items[j],fw=feedW(g.id);if(T[g.t].kind!=='grp'||!fw||fw.f!==it.id)break;last=g}
+  if(last)S.kams.push({id:uid(),a:it.id,b:last.id,p:S.fase==='3'&&phases(it.id).length===3?3:1})}))}
 function balance(){if(S.fase!=='3')return 0;const L={L1:0,L2:0,L3:0};let n=0;
   kamRuns();kamPhases();const ws=S.wires.filter(w=>needsPh(w)&&!kamFixed(w.t));ws.forEach(w=>w.ph=null);
   const gw=w=>{const k=ty(w.t).kind;return k==='als'?Math.max(1,kidsW(w.t).filter(x=>ty(x.t)?.kind==='grp').length):1};
@@ -365,7 +387,7 @@ function normalize(){const ids=new Set(all().map(i=>i.id));ids.add('net');
   const seen=new Set();S.wires=S.wires.filter(w=>!seen.has(w.t)&&seen.add(w.t));
   S.wires.forEach(w=>{if(!MM.includes(w.mm))w.mm=defMm(w.t);if(!needsPh(w)){w.ph=null;return}
     const p=ty(w.t).p;if(p===1&&!/^L[123]$/.test(w.ph||''))w.ph=autoPh(w.f,w.t);if(p===2&&!/^L[123]L[123]$/.test(w.ph||''))w.ph=autoPh(w.f,w.t)});
-  all().forEach(i=>{if(T[i.t].In&&!MM.includes(i.mm))i.mm=2.5});kamRuns();kamPhases()}
+  all().forEach(i=>{if(T[i.t].In&&!MM.includes(i.mm))i.mm=2.5});S.kams=(S.kams||[]).filter(k=>ids.has(k.a)&&ids.has(k.b));kamRuns();kamPhases()}
 
 /* proberen op een kopie: alleen bij succes overnemen */
 function sim(fn){const keep=S;S=JSON.parse(JSON.stringify(S));let r;try{r=fn()||{}}catch(e){r={bad:'Dat lukt niet: '+e.message}}r.warn=r.warn||[];r.state=S;S=keep;return r}
@@ -381,8 +403,8 @@ function placeIn(src,ri,ix){return sim(()=>{const r=S.rails[ri],t=T[src.t];let i
     if(c){const res=check(c,it.id);if(res.bad)return{bad:res.bad};connect(c,it.id);warn.push(...res.warn);ok=`${cap(t.n)} aangesloten op ${naam(c)}.`}
     else if(!fw)warn.push(t.kind==='grp'?'Nog niet aangesloten. Zet hem rechts van een aardlekschakelaar, of verbind hem in Bedraden.':t.kind==='hs'?'':'Nog niet aangesloten. Plaats eerst een hoofdschakelaar, of verbind hem in Bedraden.')}
   for(const k of kidsW(it.id)){const r2=check(it.id,k.t);if(r2.bad)return{bad:r2.bad}}
-  autowire();return{warn:warn.filter(Boolean),ok,id:it.id}})}
-function wireIn(f,t){return sim(()=>{const r=check(f,t);if(r.bad)return r;connect(f,t);return{warn:r.warn,ok:`${cap(naam(t))} wordt nu gevoed door ${naam(f)}.`}})}
+  autowire();const kb=kamBad();if(kb)return{bad:kb};return{warn:warn.filter(Boolean),ok,id:it.id}})}
+function wireIn(f,t){return sim(()=>{const r=check(f,t);if(r.bad)return r;connect(f,t);const kb=kamBad();if(kb)return{bad:kb};return{warn:r.warn,ok:`${cap(naam(t))} wordt nu gevoed door ${naam(f)}.`}})}
 
 /* ---------- melding ---------- */
 let tt;function toast(kind,txt,ms){const el=$('toast');if(!txt){el.hidden=true;return}el.className=kind;
@@ -403,6 +425,7 @@ function fillHz(){$('mkHz').innerHTML=HZ[S.fase].map(a=>`<option value="${a}">${
 
 let U=20;
 function controles(){number();const o=[],items=all(),hz=S.hz;const bad=new Set();
+  (S.kams||[]).forEach(k=>{const r=kamInfo(k);if(r.bad)o.push(['bad','Kamrail: '+r.bad]);else if(!r.src)o.push(['warn','Een kamrail heeft nog geen voeding. Sluit de eerste automaat aan in Bedraden.'])});
   if(!items.some(i=>T[i.t].kind==='hs'))o.push(['bad','Geen hoofdschakelaar. Elke installatie heeft een hoofdschakelaar die alles in één keer vrijschakelt.']);
   items.forEach(i=>{const pb=placeBad(T[i.t],i.id);if(pb){o.push(['bad',`${cap(naam(i.id))}: ${pb}`]);bad.add(i.id)}});
   S.wires.forEach(w=>{const r=check(w.f,w.t);if(r.bad){if(!bad.has(w.t))o.push(['bad',r.bad]);bad.add(w.t)}else r.warn.forEach(x=>o.push(['warn',x]));
@@ -456,7 +479,7 @@ function draw(){normalize();number();
   const it=!wiring&&item(sel);$('edit').hidden=!it;
   if(it){const t=T[it.t];$('eTitle').textContent=it._nr?`Groep ${it._nr}`:cap(naam(it.id));$('eLab').value=it.l||'';$('eType').value=it.t;
     $('eMmL').hidden=!t.In;$('eMm').value=it.mm;const gk=t.kind==='grp'||t.kind==='ala';
-    $('eKarL').hidden=!gk;$('eTypL').hidden=t.kind!=='als';$('eKamL').hidden=t.kind!=='als';if(t.kind==='als')$('eKam').value=kamOn(it)?'1':'0';$('eIdnL').hidden=t.kind!=='als';$('eInL').hidden=!(gk||t.kind==='als'||t.kind==='hs');
+    $('eKarL').hidden=!gk;$('eTypL').hidden=t.kind!=='als';$('eIdnL').hidden=t.kind!=='als';$('eInL').hidden=!(gk||t.kind==='als'||t.kind==='hs');
     const ins=gk?INS:t.kind==='als'?ALSIN:HSIN;$('eIn').innerHTML=ins.map(a=>`<option value="${a}">${a} A</option>`).join('');
     if(gk)$('eKar').value=it.kar;if(t.kind==='als'){$('eTyp').value=it.typ;$('eIdn').value=it.idn}if(!$('eInL').hidden)$('eIn').value=inOf(it);
     $('eAbb').textContent=isAbb()?`ABB-type: ${abb(it)}`:'';$('eIz').textContent=t.In?`Kabel ${fmm(it.mm)} mm² kan ${iz(it.mm,t.p===3?3:2)} A aan, automaat ${inOf(it)} A: ${iz(it.mm,t.p===3?3:2)>=inOf(it)?'in orde.':'te dun.'}`:''}
@@ -483,14 +506,19 @@ function screw(id,key,side){const el=GEO.k.querySelector(`[data-id="${id}"]`);if
 const inSide=id=>inBottom(id)?'bot':'top';
 const outSide=id=>id==='net'?'bot':(ty(id)?.kind==='als'?'top':'bot');
 /* alle aders: voeding -> component, per pool; max 2 per schroef, daarna doorlussen */
-function physical(){kamRuns();const order={};all().forEach((i,n)=>order[i.id]=n);const cond=[];
-  S.wires.forEach(w=>{if(KR[w.t]===w.f)return;let tph=phases(w.t);if(!tph.length)tph=['L1'];
-    tph.forEach((ph,ix)=>cond.push({w,f:w.f,t:w.t,sk:pkey(w.f,ph),dk:pkey(w.t,ph,ix),ph,n:false}));if(hasN(w.t)&&hasN(w.f))cond.push({w,f:w.f,t:w.t,sk:'N',dk:'N',ph:'N',n:true})});
-  const kamUse={};kamRuns().forEach(({als,run})=>{const keys=new Set();run.forEach(g=>phases(g.id).forEach(ph=>keys.add(pkey(als.id,ph))));keys.forEach(k=>kamUse[als.id+'|'+k]=1)});
+function physical(){const runs=kamRuns();const order={};all().forEach((i,n)=>order[i.id]=n);const cond=[];
+  S.wires.forEach(w=>{const viaKam=KR[w.t]===w.f;let tph=phases(w.t);if(!tph.length)tph=['L1'];
+    if(!viaKam)tph.forEach((ph,ix)=>cond.push({w,f:w.f,t:w.t,sk:pkey(w.f,ph),dk:pkey(w.t,ph,ix),ph,n:false}));if(hasN(w.t)&&hasN(w.f))cond.push({w,f:w.f,t:w.t,sk:'N',dk:'N',ph:'N',n:true})});
+  const occ={},sk=(id,key,side)=>id+'|'+key+'|'+side;
+  runs.forEach(r=>r.items.forEach(i=>Object.keys(poleCols(i.id)).forEach(k=>{if(k!=='N')occ[sk(i.id,k,'top')]=1})));
   const groups={};cond.forEach(c=>{const g=c.f+'|'+c.sk;(groups[g]=groups[g]||[]).push(c)});
-  Object.entries(groups).forEach(([g,list])=>{list.sort((a,b)=>(order[a.t]??0)-(order[b.t]??0));const cap=2-(kamUse[g]||0);
-    list.forEach((c,i)=>{if(i<cap){c.from={id:c.f,key:c.sk,side:outSide(c.f)}}else{const prev=list[i-1];c.from={id:prev.t,key:prev.dk,side:inSide(prev.t)};c.loop=prev.t}})});
-  return cond}
+  Object.values(groups).forEach(list=>{list.sort((a,b)=>(order[a.t]??0)-(order[b.t]??0));
+    list.forEach((c,i)=>{const din=sk(c.t,c.dk,inSide(c.t));const own=sk(c.f,c.sk,outSide(c.f));
+      if((occ[own]||0)<2){c.from={id:c.f,key:c.sk,side:outSide(c.f)};occ[own]=(occ[own]||0)+1}
+      else{let j=i-1;while(j>=0&&(occ[sk(list[j].t,list[j].dk,inSide(list[j].t))]||0)>=2)j--;const prev=list[Math.max(j,0)]||list[i-1];
+        c.from={id:prev.t,key:prev.dk,side:inSide(prev.t)};c.loop=prev.t;const k2=sk(prev.t,prev.dk,inSide(prev.t));occ[k2]=(occ[k2]||0)+1}
+      occ[din]=(occ[din]||0)+1})});
+  window.__occ=occ;return cond}
 function pt(id,end){if(!GEO)GEO=geo();const k=Object.keys(poleCols(id))[0];const s=screw(id,k,end==='out'?outSide(id):inSide(id));return s&&{x:s.x,y:s.e}}
 function drawWires(){const wb=$('wb'),wt=$('wt');if(!wb)return;const k=$('kast');GEO=geo();
   [wb,wt].forEach(x=>{x.setAttribute('width',k.scrollWidth);x.setAttribute('height',k.scrollHeight)});
@@ -502,31 +530,33 @@ function drawWires(){const wb=$('wb'),wt=$('wt');if(!wb)return;const k=$('kast')
   Object.entries(gut).forEach(([g,list])=>{g=+g;const top=g<0?(GEO.net?GEO.net.b+10:0):GEO.rows[g].b+10,bot=(GEO.rows[g+1]?.t??top+44)-28;
     list.sort((p,q)=>Math.min(p.a.x,p.b.x)-Math.min(q.a.x,q.b.x)||(p.n-q.n));const sp=Math.min(4,Math.max(1.6,(bot-top)/Math.max(1,list.length)));
     list.forEach((c,i)=>c.lane=top+i*sp)});
-  const col=c=>c.n?'#1d5bd8':'#17191c';
+  const col=c=>c.n?'#1f56c9':'#141414';
   /* offset als 2 aders op 1 schroef (dubbele adereindhuls) */
   Object.values(ends).forEach(l=>{if(l.length>1)l.forEach(([c,w],i)=>c['d'+w]=i?1.8:-1.8)});
-  let back='',front='';
+  let back='',front='';const DEFS=`<defs><linearGradient id="gFer" x1="0" x2="1"><stop offset="0" stop-color="#c9a400"/><stop offset=".35" stop-color="#ffe766"/><stop offset=".6" stop-color="#ffd400"/><stop offset="1" stop-color="#b38f00"/></linearGradient><linearGradient id="gTin" x1="0" x2="1"><stop offset="0" stop-color="#8d949b"/><stop offset=".45" stop-color="#f1f3f5"/><stop offset="1" stop-color="#7d848b"/></linearGradient><linearGradient id="gKam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa0a6"/><stop offset=".5" stop-color="#6f757b"/><stop offset="1" stop-color="#555a5f"/></linearGradient><linearGradient id="gCu" x1="0" x2="1"><stop offset="0" stop-color="#a8642a"/><stop offset=".45" stop-color="#f0b27a"/><stop offset="1" stop-color="#9a5a24"/></linearGradient></defs>`;
   cond.filter(c=>c.a).forEach(c=>{const ax=c.a.x+(c.da||0),bx=c.b.x+(c.db||0);
     const d=`M${ax},${c.a.e} V${c.lane} H${bx} V${c.b.e}`;
-    back+=`<path d="${d}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="3.6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col(c)}" stroke-width="2.2" stroke-linejoin="round"/>`});
+    back+=`<path d="${d}" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="4" stroke-linejoin="round" transform="translate(.8,1.2)"/><path d="${d}" fill="none" stroke="${col(c)}" stroke-width="2.6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="rgba(255,255,255,${c.n?.35:.22})" stroke-width=".8" stroke-linejoin="round" transform="translate(-.5,-.5)"/>`});
   /* eindjes met gele adereindhuls */
   Object.values(ends).forEach(l=>{const [c0,w0]=l[0];const s=w0==='a'?c0.a:c0.b;if(!s)return;const dir=s.side==='top'?-1:1;const twin=l.length>1;
-    l.forEach(([c,w])=>{const x=s.x+(c['d'+w]||0);front+=`<line x1="${x}" y1="${s.e}" x2="${x}" y2="${s.y+dir*8}" stroke="${col(c)}" stroke-width="2.2"/>`});
-    const fw=twin?7:4.6,y1=s.y+dir*3,y2=s.y+dir*9;front+=`<rect x="${s.x-fw/2}" y="${Math.min(y1,y2)}" width="${fw}" height="6" rx="1" fill="#ffd400" stroke="#b39500" stroke-width=".7"/><rect x="${s.x-1.2}" y="${Math.min(s.y,y1)}" width="2.4" height="3" fill="#c0c4c8"/>`});
+    l.forEach(([c,w])=>{const x=s.x+(c['d'+w]||0);front+=`<line x1="${x}" y1="${s.e}" x2="${x}" y2="${s.y+dir*9}" stroke="${col(c)}" stroke-width="2.6"/><line x1="${x-.5}" y1="${s.e}" x2="${x-.5}" y2="${s.y+dir*9}" stroke="rgba(255,255,255,.22)" stroke-width=".7"/>`});
+    const fw=twin?7.4:4.8,y1=s.y+dir*4,y2=s.y+dir*10;front+=`<rect x="${s.x-fw/2}" y="${Math.min(y1,y2)}" width="${fw}" height="6" rx="1.2" fill="url(#gFer)" stroke="#a88a00" stroke-width=".6"/><rect x="${s.x-1.4}" y="${Math.min(s.y,y1)}" width="2.8" height="4" fill="url(#gTin)"/>`});
   /* kamrails */
-  kamRuns().forEach(({als,run})=>{const keys=[...new Set(run.flatMap(g=>phases(g.id).map(ph=>pkey(als.id,ph))))];const a=screw(als.id,keys[0]||'L','top');const lastG=run.at(-1);const pcs=poleCols(lastG.id);const b=screw(lastG.id,Object.keys(pcs).at(-1),'top');if(!a||!b)return;
-    const y=a.y,x1=a.x-4,x2=b.x+4,f3=S.fase==='3'&&phases(als.id).length===3;
-    front+=`<rect x="${x1}" y="${y-5}" width="${x2-x1}" height="10" rx="2" fill="#8b9198" stroke="#5f656b" stroke-width=".8"/>`;
-    const teeth=[...keys.map(k=>screw(als.id,k,'top')),...run.flatMap(g=>Object.keys(poleCols(g.id)).map(k=>screw(g.id,k,'top')))];
-    teeth.forEach(t=>{if(t)front+=`<rect x="${t.x-2}" y="${y-3}" width="4" height="6" fill="#c8893a"/>`});
-    if(f3)front+=`<text x="${x2-5}" y="${y+2.5}" text-anchor="end" fill="#fff" style="font:800 7px Manrope,sans-serif;stroke:none">3F</text>`});
-  wb.innerHTML=back;wt.innerHTML=front+'<path id="tmp" fill="none" stroke="#ff6a00" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>';
-  $('wleg').innerHTML=`<span style="--c:#17191c">fase${S.fase==='3'?' (L1, L2, L3)':''}</span><span style="--c:#1d5bd8">nul</span><span style="--c:#ffd400">adereindhuls</span><span style="--c:#8b9198">kamrail</span>`}
+  const kamSvg=(items,f3,bad)=>{const tops=items.flatMap(i=>Object.keys(poleCols(i.id)).filter(k=>k!=='N').map(k=>screw(i.id,k,'top'))).filter(Boolean);if(tops.length<2)return'';
+    const y=tops[0].y,x1=Math.min(...tops.map(t=>t.x))-5,x2=Math.max(...tops.map(t=>t.x))+5;let h=`<rect x="${x1}" y="${y-6}" width="${x2-x1}" height="12" rx="2.5" fill="url(#gKam)" stroke="${bad?'#c62828':'#4d5257'}" stroke-width="${bad?2:.8}"/>`;
+    tops.forEach(t=>{h+=`<rect x="${t.x-2.3}" y="${y-3.5}" width="4.6" height="7" rx=".8" fill="url(#gCu)"/>`});
+    h+=`<rect x="${x1+2}" y="${y-5}" width="${x2-x1-4}" height="1.4" fill="rgba(255,255,255,.35)"/>`;
+    if(f3)h+=`<text x="${x2-6}" y="${y+2.6}" text-anchor="end" fill="#fff" style="font:800 7px Manrope,sans-serif;stroke:none">3F</text>`;return h};
+  kamRuns().forEach(r=>{front+=kamSvg(r.items,r.f3,false)});
+  (S.kams||[]).forEach(k=>{if(!kamInfo(k).bad)return;const sp=kamSpan(k);if(sp)front+=kamSvg(sp.items,k.p===3,true)});
+  window.__kamSvg=kamSvg;
+  wb.innerHTML=back;wt.innerHTML=DEFS+front+'<g id="kprev"></g><path id="tmp" fill="none" stroke="#ff6a00" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>';
+  $('wleg').innerHTML=`<span style="--c:#141414">fase${S.fase==='3'?' (L1, L2, L3)':''}</span><span style="--c:#1d5bd8">nul</span><span style="--c:#ffd400">adereindhuls</span><span style="--c:#8b9198">kamrail</span>`}
 function drawWpan(){const p=$('wpan');if(!wiring||!wsel||(wsel!=='net'&&!item(wsel))){p.hidden=true;return}p.hidden=false;
   if(wsel==='net'){$('wTitle').textContent='kWh-meter';$('wBody').innerHTML=`<p class="note" style="margin:0">Sleep een draad van de kWh-meter naar de hoofdschakelaar.</p>`;return}
   const w=feedW(wsel),t=ty(wsel);$('wTitle').textContent=cap(naam(wsel));
   if(!w){$('wBody').innerHTML=`<p style="margin:0 0 8px;font-weight:700">Niet aangesloten.</p><p class="note" style="margin:0">Sleep een draad vanaf de voeding naar dit component, of tik eerst op de voeding en dan hierop.</p>`;return}
-  if(KR[wsel]===w.f){$('wBody').innerHTML=`<p style="margin:0 0 8px;font-weight:700">Gevoed via de kamrail van ${esc(naam(w.f))}</p><p class="note" style="margin:0">${kamFixed(wsel)?`De plek op de 3-fase kamrail bepaalt de fase: ${phases(wsel).join(' + ')}. Schuif de automaat om een andere fase te krijgen.`:'Geen losse draad nodig.'} De kamrail zet je aan of uit bij het aardlek.</p>`;return}
+  if(KR[wsel]===w.f){$('wBody').innerHTML=`<p style="margin:0 0 8px;font-weight:700">Gevoed via de kamrail van ${esc(naam(w.f))}</p><p class="note" style="margin:0">${kamFixed(wsel)?`De plek op de 3-fase kamrail bepaalt de fase: ${phases(wsel).join(' + ')}. Schuif de automaat om een andere fase te krijgen.`:'Geen losse draad nodig.'} Kamrails leg je zelf in de modus Kamrail.</p>`;return}
   const nP=needsPh(w),opts=t.p===1?['L1','L2','L3']:['L1L2','L2L3','L1L3'];const n=poles(wsel);
   $('wBody').innerHTML=`<p style="margin:0 0 8px;font-weight:700">Gevoed door ${esc(naam(w.f))}</p><div class="f2">${nP?`<label for="wPh">Fase<select id="wPh">${opts.map(o=>`<option value="${o}"${w.ph===o?' selected':''}>${o.replace(/(L\d)(L\d)/,'$1 + $2')}</option>`).join('')}</select></label>`:''}<label for="wMm">Draad<select id="wMm">${MM.map(m=>`<option value="${m}"${w.mm===m?' selected':''}>${fmm(m)} mm²</option>`).join('')}</select></label></div><p class="iz">${fmm(w.mm)} mm² kan ${iz(w.mm,n)} A aan, hoofdzekering ${S.hz} A: ${iz(w.mm,n)>=S.hz?'in orde.':'te dun.'}</p><div class="row" style="margin-top:8px"><button id="wLos" type="button" class="danger">Draad los</button><span class="sp"></span><button id="wKlaar" type="button" class="go">Klaar</button></div>`;
   $('wPh')?.addEventListener('change',e=>{snap();feedW(wsel).ph=e.target.value;draw();toast('ok',`${cap(naam(wsel))} op ${e.target.value.replace(/(L\d)(L\d)/,'$1 + $2')}.`)});
@@ -535,7 +565,7 @@ function drawWpan(){const p=$('wpan');if(!wiring||!wsel||(wsel!=='net'&&!item(ws
   $('wKlaar').addEventListener('click',()=>{wsel=null;pend=null;draw()})}
 
 /* ---------- slepen ---------- */
-const ghost=$('ghost');let drag=null,wdrag=null,lastKey='',hovId=null;
+const ghost=$('ghost');let drag=null,wdrag=null,kdrag=null,lastKey='',hovId=null;
 function autoscroll(d){if(!d.as)d.as=setInterval(()=>{const y=d.cy,h=innerHeight,v=y<90?-(90-y)/3:y>h-70?(y-(h-70))/3:0;if(v)scrollBy(0,v)},16)}
 function target(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;if(el.closest('#trash'))return{trash:true};
   const track=el.closest('.track')||el.closest('.rij')?.querySelector('.track');if(!track)return null;
@@ -544,6 +574,11 @@ function target(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
   for(let i=0;i<ms.length;i++){const b=ms[i].getBoundingClientRect();if(x<b.left+b.width/2){ix=i;px=b.left-bx.left;break}}
   return{track,ri,ix,px}}
 function move(e){
+  if(kdrag&&e.pointerId===kdrag.pid){kdrag.cy=e.clientY;if(!kdrag.moved){if(Math.hypot(e.clientX-kdrag.x0,e.clientY-kdrag.y0)<6)return;kdrag.moved=true;autoscroll(kdrag)}
+    e.preventDefault();const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.track .m[data-id]');const b=el?.dataset.id||null;if(b===kdrag.b)return;kdrag.b=b;
+    const g=$('kprev');if(!b||b===kdrag.a){if(g)g.innerHTML='';toast('info','Sleep verder over de automaten op dezelfde rij.',0);return}
+    const r=kamIn(kdrag.a,b,+$('kType').value),sp=kamSpan({a:kdrag.a,b});if(g&&sp)g.innerHTML=window.__kamSvg(sp.items,$('kType').value==='3',!!r.bad);
+    r.bad?toast('bad',r.bad,0):toast(r.warn.length?'warn':'ok',r.warn.join(' ')||'Mag: laat los om de kamrail te leggen.',0);return}
   if(wdrag&&e.pointerId===wdrag.pid){wdrag.cy=e.clientY;
     if(!wdrag.moved){if(Math.hypot(e.clientX-wdrag.x0,e.clientY-wdrag.y0)<8)return;wdrag.moved=true;autoscroll(wdrag)}
     e.preventDefault();const k=$('kast').getBoundingClientRect(),a=pt(wdrag.f,'out');
@@ -564,6 +599,9 @@ function move(e){
   else if(key!==lastKey)toast('',null);
   lastKey=key}
 function end(e){
+  if(kdrag&&e.pointerId===kdrag.pid){const d=kdrag;kdrag=null;clearInterval(d.as);$('kprev')&&($('kprev').innerHTML='');
+    if(d.moved&&d.b&&d.b!==d.a){apply(kamIn(d.a,d.b,+$('kType').value));return}
+    if(!d.moved){const k=kamOf(d.a);if(k){snap();S.kams=S.kams.filter(x=>x!==k);draw();toast('ok','Kamrail weggehaald. Met Terug leg je hem terug.')}else toast('info','Sleep over de automaten om een kamrail te leggen.')}else toast('',null);return}
   if(wdrag&&e.pointerId===wdrag.pid){const d=wdrag;wdrag=null;clearInterval(d.as);hovId=null;document.querySelectorAll('.tok,.tbad').forEach(x=>x.classList.remove('tok','tbad'));$('tmp')?.setAttribute('d','');
     if(d.moved){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.m[data-id]');const h=el?.dataset.id;
       if(h&&h!==d.f){const r=wireIn(d.f,h);if(apply(r)){wsel=h;pend=null;draw()}}else toast('',null)}
@@ -583,9 +621,10 @@ function voegToe(t){let first=null;for(let ri=0;ri<S.rails.length;ri++){const r=
 $('pal').addEventListener('pointerdown',e=>{const p=e.target.closest('.pi');if(!p||e.button>0)return;e.currentTarget.setPointerCapture?.(e.pointerId);drag={src:{t:p.dataset.t},x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId,cy:e.clientY}});
 $('kast').addEventListener('pointerdown',e=>{const m=e.target.closest('.m[data-id]');if(!m||e.button>0)return;const id=m.dataset.id;e.currentTarget.setPointerCapture?.(e.pointerId);
   if(wiring){wdrag={f:id,x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId,cy:e.clientY};return}
+  if(kamMode){if(id==='net')return;kdrag={a:id,b:null,x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId,cy:e.clientY};return}
   if(id==='net')return;const it=item(id);if(!it)return;drag={src:{id,t:it.t},x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId,cy:e.clientY}});
 addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',end);
-addEventListener('pointercancel',()=>{for(const d of[drag,wdrag])if(d)clearInterval(d.as);drag=wdrag=null;ghost.hidden=true;document.body.classList.remove('dragging');document.querySelectorAll('.ins').forEach(x=>x.remove());$('tmp')?.setAttribute('d','')});
+addEventListener('pointercancel',()=>{for(const d of[drag,wdrag,kdrag])if(d)clearInterval(d.as);drag=wdrag=kdrag=null;ghost.hidden=true;document.body.classList.remove('dragging');document.querySelectorAll('.ins').forEach(x=>x.remove());$('tmp')?.setAttribute('d','')});
 /* toetsenbord */
 $('pal').addEventListener('keydown',e=>{const p=e.target.closest('.pi');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();voegToe(p.dataset.t)}});
 $('kast').addEventListener('keydown',e=>{const m=e.target.closest('.m[data-id]');if(!m||!(e.key==='Enter'||e.key===' '))return;e.preventDefault();if(wiring)tapWire(m.dataset.id);else if(m.dataset.id!=='net'){sel=m.dataset.id;draw();$('eLab').focus()}});
@@ -595,30 +634,40 @@ $('kast').addEventListener('click',e=>{const a=e.target.closest('[data-delk]');i
 $('addL').addEventListener('click',()=>addKast('L'));$('addR').addEventListener('click',()=>addKast('R'));
 
 /* ---------- modus ---------- */
-function setMode(w){wiring=w;pend=null;wsel=null;sel=null;document.body.classList.toggle('wiring',w);$('mPlace').setAttribute('aria-pressed',!w);$('mWire').setAttribute('aria-pressed',w);
-  $('modeNote').textContent=w?'Sleep een draad van de voeding naar het component, of tik op de voeding en dan op het component. Tik op een component om fase en draaddikte te kiezen.':'Sleep componenten op hun plek. Tik op een automaat om hem te benoemen.';
-  draw();if(w)toast('info','Bedraden staat aan. Elke draad wordt meteen gecontroleerd.')}
-$('mPlace').addEventListener('click',()=>setMode(false));$('mWire').addEventListener('click',()=>setMode(true));
+let kamMode=false;
+function setMode(m){wiring=m==='wire';kamMode=m==='kam';pend=null;wsel=null;sel=null;document.body.classList.toggle('wiring',wiring);document.body.classList.toggle('kamming',kamMode);
+  $('mPlace').setAttribute('aria-pressed',m==='place');$('mWire').setAttribute('aria-pressed',wiring);$('mKam').setAttribute('aria-pressed',kamMode);$('kamBar').hidden=!kamMode;
+  $('modeNote').textContent=wiring?'Sleep een draad van de voeding naar het component, of tik op de voeding en dan op het component. Tik op een component om fase en draaddikte te kiezen.':kamMode?'Sleep over de bovenkant van de automaten, van de eerste tot de laatste, om een kamrail te leggen. Tik op een kamrail om hem weg te halen.':'Sleep componenten op hun plek. Tik op een automaat om hem te benoemen.';
+  if(kamMode&&!$('kType').dataset.set){$('kType').value='1';$('kType').dataset.set=1}
+  draw();if(wiring)toast('info','Bedraden staat aan. Elke draad wordt meteen gecontroleerd.');if(kamMode)toast('info','Kamrail: sleep over de automaten die op de kamrail moeten. Elke kamrail wordt meteen gecontroleerd.')}
+function kamIn(a,b,p){return sim(()=>{const k={id:uid(),a,b,p};S.kams=S.kams||[];const sp=kamSpan(k);if(!sp)return{bad:'Een kamrail ligt altijd op één rij.'};
+  const busy=S.kams.find(x=>kamSpan(x)?.items.some(i=>sp.items.includes(i)));if(busy)return{bad:'Daar ligt al een kamrail. Tik erop om hem weg te halen.'};
+  S.kams.push(k);const r=kamInfo(k);if(r.bad)return r;const warn=[];
+  if(r.src){for(const m of r.mem){if(feedW(m.id))continue;const c=check(r.src,m.id);if(c.bad)return c;connect(r.src,m.id)}}else warn.push('De kamrail ligt er, maar heeft nog geen voeding. Sluit de eerste automaat aan in Bedraden.');
+  const kb=kamBad();if(kb)return{bad:kb};normalize();
+  return{warn,ok:`Kamrail (${p===3?'3-fase':'1-fase'}) gelegd over ${sp.items.length} componenten${r.src?', gevoed door '+naam(r.src):''}.`}})}
+$('mKam').addEventListener('click',()=>setMode('kam'));
+$('kamClear').addEventListener('click',()=>{snap();S.kams=[];draw();toast('ok','Alle kamrails weggehaald. De groepen krijgen losse draden.')});
+$('kamAuto').addEventListener('click',()=>{snap();S.kams=[];autoKams();draw();toast('ok',`${S.kams.length} kamrail${S.kams.length===1?'':'s'} gelegd naast de aardlekken.`)});
+$('mPlace').addEventListener('click',()=>setMode('place'));$('mWire').addEventListener('click',()=>setMode('wire'));
 
 /* ---------- bewerken ---------- */
 $('eLab').addEventListener('input',e=>{const it=item(sel);if(!it)return;it.l=e.target.value;save();clearTimeout(window.__d);window.__d=setTimeout(()=>{const f=document.activeElement===$('eLab');draw();if(f)$('eLab').focus()},500)});
 $('eType').addEventListener('change',e=>{const id=sel,nt=e.target.value;const r=sim(()=>{const it=item(id),l=loc(id),rail=S.rails[l[0]];const ext=T[nt].te-T[it.t].te;
     if(used(rail)+ext>rail.te)return{bad:`Past niet: ${T[nt].n} is ${T[nt].te} modules breed en rij ${l[0]+1} is vol.`};it.t=nt;if(T[nt].In&&!it.mm)it.mm=2.5;if(T[nt].In)it.In=T[nt].In;initProps(it);number();
     const pb=placeBad(T[nt],id);if(pb)return{bad:pb};const fw=feedW(id);if(fw){const c=check(fw.f,id);if(c.bad)return c}
-    for(const k of kidsW(id)){const c=check(id,k.t);if(c.bad)return c}normalize();return{ok:`Gewijzigd in ${T[nt].n}.`}});
+    for(const k of kidsW(id)){const c=check(id,k.t);if(c.bad)return c}const kb=kamBad();if(kb)return{bad:kb};normalize();return{ok:`Gewijzigd in ${T[nt].n}.`}});
   if(!apply(r))$('eType').value=item(id).t});
 $('eMm').addEventListener('change',e=>{const it=item(sel);if(!it)return;snap();it.mm=+e.target.value;draw();const t=T[it.t],z=iz(it.mm,t.p===3?3:2);z<inOf(it)?toast('bad',`${fmm(it.mm)} mm² kan ${z} A aan, de automaat is ${inOf(it)} A. Kies een dikkere kabel (NEN 1010, 433.1).`):toast('ok','Kabel past bij de automaat.')});
 $('eKar').innerHTML=KAR.map(k=>`<option value="${k}">${k}-karakteristiek</option>`).join('');
 function setProp(key,val){const id=sel;const r=sim(()=>{const it=item(id);it[key]=val;number();const fw=feedW(id);if(fw){const c=check(fw.f,id);if(c.bad)return c}
     for(const k of kidsW(id)){const c=check(id,k.t);if(c.bad)return c}const t=T[it.t];
     if(t.In&&iz(it.mm,t.p===3?3:2)<inOf(it))return{warn:[`De kabel van ${fmm(it.mm)} mm² is te dun voor ${inOf(it)} A. Kies een dikkere kabel (NEN 1010, 433.1).`]};
-    return{ok:isAbb()?`Nu: ABB ${abb(it)}.`:'Gewijzigd.'}});if(!apply(r))draw()}
+    const kb=kamBad();if(kb)return{bad:kb};return{ok:isAbb()?`Nu: ABB ${abb(it)}.`:'Gewijzigd.'}});if(!apply(r))draw()}
 $('eKar').addEventListener('change',e=>setProp('kar',e.target.value));
 $('eIn').addEventListener('change',e=>setProp('In',+e.target.value));
 $('eTyp').addEventListener('change',e=>setProp('typ',e.target.value));
 $('eIdn').addEventListener('change',e=>setProp('idn',+e.target.value));
-$('eKam').addEventListener('change',e=>{const it=item(sel);if(!it)return;snap();it.kam=e.target.value==='1';draw();toast('ok',it.kam?'Kamrail geplaatst naar de groepen rechts van dit aardlek.':'Kamrail weg: de groepen krijgen losse draden.')});
-$('mkKam').addEventListener('change',e=>{snap();S.kam=e.target.value==='1';all().forEach(i=>{if(T[i.t].kind==='als')i.kam=null});draw();toast('ok',S.kam?'Kamrails bij alle aardlekken.':'Geen kamrails: alles met losse draden en adereindhulzen.')});
 $('mkMerk').addEventListener('change',e=>{snap();S.merk=e.target.value;$('mkSerieL').hidden=S.merk!=='abb';fillPal();draw();toast('ok',S.merk==='abb'?'Componenten als ABB System pro M. Typenummers staan in de groepenverklaring.':'Algemene componenten.')});
 $('mkSerie').addEventListener('change',e=>{snap();S.serie=e.target.value;fillPal();draw()});
 $('bal').addEventListener('click',()=>{snap();balance();draw();const L=load();toast('ok',`Fasen verdeeld: L1 ${L.L1}, L2 ${L.L2}, L3 ${L.L3} groepen.`)});
@@ -626,8 +675,8 @@ const schuif=dir=>{const l=loc(sel);if(!l)return;const[ri,ix]=l,j=ix+dir;if(j<0|
 $('eLeft').addEventListener('click',()=>schuif(-1));$('eRight').addEventListener('click',()=>schuif(1));
 $('eDel').addEventListener('click',()=>{const l=loc(sel);if(!l)return;snap();S.rails[l[0]].items.splice(l[1],1);sel=null;draw();toast('ok','Verwijderd. Met Terug zet je hem terug.')});
 $('eKlaar').addEventListener('click',()=>{sel=null;draw()});
-$('undo').addEventListener('click',()=>{const h=hist.pop();if(h){S=JSON.parse(h);sel=null;pend=null;fillHz();$('mkFase').value=S.fase;$('mkKast').value=nR();$('mkKam').value=S.kam===false?'0':'1';draw();toast('ok','Teruggezet.')}else toast('warn','Niets om terug te zetten.')});
-$('nieuw').addEventListener('click',()=>{snap();const n=+$('mkKast').value;S={v:3,klant:'',fase:S.fase,hz:S.hz,merk:S.merk,serie:S.serie,kam:S.kam,rails:Array.from({length:n},(_,r)=>({k:0,r,te:W,items:[]})),wires:[]};$('mkKlant').value='';sel=null;draw();toast('ok','Lege kast. Begin met de hoofdschakelaar. Met Terug krijg je de vorige terug.')});
+$('undo').addEventListener('click',()=>{const h=hist.pop();if(h){S=JSON.parse(h);sel=null;pend=null;fillHz();$('mkFase').value=S.fase;$('mkKast').value=nR();draw();toast('ok','Teruggezet.')}else toast('warn','Niets om terug te zetten.')});
+$('nieuw').addEventListener('click',()=>{snap();const n=+$('mkKast').value;S={v:3,klant:'',fase:S.fase,hz:S.hz,merk:S.merk,serie:S.serie,kams:[],rails:Array.from({length:n},(_,r)=>({k:0,r,te:W,items:[]})),wires:[]};$('mkKlant').value='';sel=null;draw();toast('ok','Lege kast. Begin met de hoofdschakelaar. Met Terug krijg je de vorige terug.')});
 $('mkKast').addEventListener('change',()=>{const n=+$('mkKast').value;const r=sim(()=>{const R0=nR();
     if(S.rails.some(x=>x.r>=n&&x.items.length))return{bad:`Kan niet naar ${n} rijen: rij ${n+1} of verder is niet leeg.`};
     S.rails=S.rails.filter(x=>x.r<n);for(let k=0;k<nK();k++)for(let q=R0;q<n;q++)S.rails.push({k,r:q,te:W,items:[]});sortRails();return{ok:`Elke kast heeft nu ${n} rijen van 12 modules.`}});apply(r)});
@@ -642,15 +691,15 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 addEventListener('resize',()=>{clearTimeout(window.__r);window.__r=setTimeout(draw,150)});
 
 /* ---------- start ---------- */
-function voorbeeld(){S={v:3,klant:'',fase:'3',hz:25,merk:'alg',serie:'S200',kam:true,rails:[
+function voorbeeld(){S={v:3,klant:'',fase:'3',hz:25,merk:'alg',serie:'S200',kams:[],rails:[
   {k:0,r:0,te:W,items:[mk('hs4'),mk('ovs4'),mk('ala16','Cv-ketel'),mk('ala16','Rookmelders')]},
   {k:0,r:1,te:W,items:[mk('als2'),mk('b16','Verlichting'),mk('b16','Wcd woonkamer'),mk('b16','Wcd keuken'),mk('b16','Vaatwasser'),mk('als2'),mk('b16','Verlichting boven'),mk('b16','Wcd boven'),mk('b16','Wcd zolder'),mk('b16','Wcd slaapkamers')]},
-  {k:0,r:2,te:W,items:[mk('als4'),mk('kook','Inductie'),mk('b16','Wasmachine'),mk('b16','Droger')]}],wires:[]};autowire();balance()}
+  {k:0,r:2,te:W,items:[mk('als4'),mk('kook','Inductie'),mk('b16','Wasmachine'),mk('b16','Droger')]}],wires:[]};autowire();autoKams();balance()}
 if(!S||!Array.isArray(S.rails))voorbeeld();
-else{S.rails.forEach((r,i)=>{if(r.k===undefined){r.k=0;r.r=i}});if(!S.wires)S.wires=[];if(S.kam===undefined)S.kam=true}
+else{S.rails.forEach((r,i)=>{if(r.k===undefined){r.k=0;r.r=i}});if(!S.wires)S.wires=[];if(!S.kams){S.kams=[];if(S.kam!==false)autoKams()}delete S.kam}
 all().forEach(initProps);S.merk=S.merk||'alg';S.serie=S.serie||'S200';
 $('mkKlant').value=S.klant||'';$('mkFase').value=S.fase;fillHz();$('mkMerk').value=S.merk;$('mkSerie').value=S.serie;$('mkSerieL').hidden=S.merk!=='abb';fillPal();
-$('mkKast').value=nR();$('mkKam').value=S.kam===false?'0':'1';
+$('mkKast').value=nR();
 draw();
 }
 </script>
