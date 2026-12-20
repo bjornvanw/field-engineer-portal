@@ -4,234 +4,577 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meterkast indelen</title>
-<meta name="description" content="Meterkast indelen met slepen: hoofdschakelaar, aardlekschakelaars en groepen op DIN-rails, met controles en een groepenverklaring.">
+<meta name="description" content="Groepenkast indelen met echt uitziende automaten, bedrading van punt naar punt en controle op NEN 1010 bij elke stap.">
 <link rel="manifest" href="meterkast.webmanifest">
 <link rel="apple-touch-icon" href="icon-mk-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Meterkast">
 <meta name="theme-color" content="#101418">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#f2f4f6);--mute:light-dark(#5b6670,#a3adb6);--line:light-dark(#dfe3e7,#2a323a);--card:light-dark(#f4f6f8,#182027);--acc:#ff6a00;--ok:light-dark(#0a8a4a,#3ddc84);--warn:light-dark(#b86e00,#ffb020);--bad:light-dark(#c62828,#ff6b6b);--kast:light-dark(#e9ecef,#1d252c);--rail:light-dark(#b9c0c7,#46515b)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0d1115);--panel:light-dark(#ffffff,#161c22);--ink:light-dark(#111418,#eef1f4);--mute:light-dark(#5f6b76,#9aa5af);--line:light-dark(#e2e5e9,#262e36);--soft:light-dark(#f5f6f8,#1c242b);--acc:#ff6a00;--ok:light-dark(#0a8a4a,#3ddc84);--warn:light-dark(#b86e00,#ffb020);--bad:light-dark(#c62828,#ff6b6b);--r:14px}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
-header{background:#101418;color:#fff;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,4vw) 14px}
-header h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:6px 0 2px;font-weight:800}
-header p{margin:0;font-weight:500}
-main{padding:18px max(16px,4vw) 48px;max-width:1000px}
-h2{font-size:20px;margin:22px 0 8px}
-label{display:block;font-weight:700;font-size:14px}
-input,select{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+header{background:#101418;color:#fff;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,4vw) 12px}
+header h1{font-size:clamp(24px,5vw,34px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:#aab4bd;font-size:14px;font-weight:600}
+/* werkbalk */
+.bar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:8px max(12px,4vw);display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.bar #undo{min-height:38px;padding:6px 10px;white-space:nowrap}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;min-height:38px;padding:6px 12px;border-radius:9px;font-weight:800;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;border-radius:999px;font-weight:800;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.pill.bad i{background:var(--bad)}.pill.warn i{background:var(--warn)}
+.sp{flex:1}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 button.go{background:var(--acc);border-color:var(--acc);color:#101418}
+button.ghost{background:transparent}
+button.danger{color:var(--bad)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
-.note{font-size:14px;color:var(--mute)}
+/* opbouw */
+main{padding:14px max(16px,4vw) 120px;display:grid;gap:14px;max-width:1400px;margin:0 auto}
+@media (max-width:999px){.col{display:contents}#setCard{order:1}.kastcard{order:2}#edit,#wpan{order:3}#palCard{order:4}#chkCard{order:5}#verCard{order:6}}
+@media (min-width:1000px){main{grid-template-columns:300px minmax(0,1fr) 380px;align-items:start}.colL,.colR{position:sticky;top:70px;max-height:calc(100vh - 84px);overflow:auto}}
+.col{display:grid;gap:14px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 10px;font-weight:800;display:flex;justify-content:space-between;gap:8px}
+label{display:block;font-weight:700;font-size:13px;color:var(--mute)}
+input,select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;font-weight:600;padding:9px 11px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f2>.full{grid-column:1/-1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
 /* palet */
-#pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
-.pi{touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;padding:8px;background:var(--card);border:1.5px solid var(--line);cursor:grab;font-size:13px;font-weight:700;line-height:1.2;display:flex;gap:8px;align-items:center;min-width:0;overflow-wrap:anywhere;hyphens:auto}
-.pi i{flex:none;display:block;height:30px;max-width:30px;border-radius:4px}
+.palg{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px}
+.palg:first-child{margin-top:0}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.pi{touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;padding:6px 8px;background:var(--soft);border:1px solid var(--line);cursor:grab;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;font-size:12px;font-weight:700;line-height:1.2;overflow-wrap:break-word}
+.pi:hover{border-color:var(--acc)}
+.pi small{display:block;color:var(--mute);font-weight:600}
+.mini{flex:none;display:block;height:56px;position:relative}
+.mini .m{transform:scale(.5);transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none}
 /* kast */
-#kast{background:var(--kast);border-radius:14px;padding:12px;margin-top:8px;border:2px solid var(--line)}
-.rail{position:relative;margin:10px 0 18px}
-.rail .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:4px}
-.track{position:relative;display:flex;height:76px;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--u) - 1px),var(--line) calc(var(--u) - 1px) var(--u));border-radius:6px;outline:2px dashed var(--line);outline-offset:-2px}
-.track::after{content:"";position:absolute;left:0;right:0;top:50%;height:10px;margin-top:-5px;background:var(--rail);z-index:0;border-radius:2px}
-.m{position:relative;z-index:1;flex:none;height:100%;border-radius:4px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 2px;font-size:11px;line-height:1.1;text-align:center;color:#101418;overflow:hidden;border:1px solid rgba(0,0,0,.25)}
-.m b{font-size:11px}.m .nr{font-size:13px;font-weight:800}
-.m .lv{display:block;width:60%;height:14px;border-radius:2px;background:#2b2f36}
-.m.sel{outline:3px solid var(--acc);outline-offset:1px}
-.m.sub{box-shadow:inset 0 -5px 0 var(--sc)}
-.ins{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--acc);border-radius:2px;z-index:3;pointer-events:none}
-#ghost{position:fixed;z-index:50;pointer-events:none;opacity:.9;transform:translate(-50%,-60%);box-shadow:0 8px 20px rgba(0,0,0,.3)}
-#trash{margin-top:8px;border:2px dashed var(--bad);color:var(--bad);border-radius:10px;padding:10px;text-align:center;font-weight:700;display:none}
+.kastcard{padding:12px}
+#kwrap{overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
+#kast{position:relative;display:inline-block;min-width:100%;background:linear-gradient(#f4f5f2,#e4e6e1);border:1px solid #b8bcb4;border-radius:12px;padding:10px;box-shadow:inset 0 0 0 3px #fbfbf9,0 6px 20px rgba(0,0,0,.12);color:#1f2328}
+.kop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.m.net{width:auto;height:46px;padding:0 12px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(#3a3f46,#23272c);color:#fff;border:1px solid #111;border-radius:6px;font-size:11px;font-weight:700}
+.m.net b{font-size:13px;font-family:ui-monospace,Menlo,monospace;background:#9fd19a;color:#16301a;padding:0 5px;border-radius:2px;margin-bottom:2px}
+.kinfo{font-size:12px;font-weight:700;color:#5f6b76}
+.rij{margin:0 0 26px}
+.rij:last-of-type{margin-bottom:4px}
+.rij .lab{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:#6b7580;margin:0 2px 3px}
+.rij .lab a{color:#c62828}
+.track{position:relative;display:flex;height:112px;border-radius:4px;background:repeating-linear-gradient(90deg,#e9eae6 0 calc(var(--u) - 1px),#c7cac3 calc(var(--u) - 1px) var(--u));box-shadow:inset 0 0 0 3px #fafaf8,inset 0 0 0 4px #b3b7af,inset 0 3px 6px rgba(0,0,0,.12)}
+.strip{display:flex;height:22px;margin-top:3px;background:#fbf9ef;border:1px solid #cfccbd;border-radius:3px;font-size:11px;font-weight:800;color:#24282d;overflow:hidden}
+.strip span{flex:none;display:flex;align-items:center;justify-content:center;border-right:1px dotted #c5c2b2;box-shadow:inset 0 -4px 0 var(--sc,transparent);white-space:nowrap;overflow:hidden}
+/* modules */
+.m{position:relative;z-index:1;flex:none;height:112px;border-radius:3px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:linear-gradient(90deg,#f3f3ef,#fdfdfb 40%,#ecece7);border:1px solid #a9aca4;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.25)}
+.m .sc{position:absolute;left:0;right:0;height:12px;background:radial-gradient(circle,#c3c7cb 0 2.6px,#6c7176 2.7px 3.6px,transparent 4px) 0 0/var(--u) 12px repeat-x}
+.m .sc.t{top:4px}.m .sc.b{bottom:4px}
+.m .br{position:absolute;bottom:34px;left:0;right:0;text-align:center;font:800 7px/1 Manrope,sans-serif;color:#e2001a;letter-spacing:.02em}
+.m .rt{position:absolute;top:19px;left:0;right:0;text-align:center;font-weight:800;font-size:9px;letter-spacing:-.02em;color:#1f2328;white-space:nowrap;overflow:hidden}
+.m .lv{position:absolute;top:34px;left:24%;right:24%;height:42px;background:#34373c;border-radius:3px;box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+.m .lv i{position:absolute;left:1px;right:1px;top:2px;height:19px;border-radius:2px;background:linear-gradient(#5b5f66,#25282c)}
+.m.k-hs .lv i{background:linear-gradient(#e8483e,#a3221a)}
+.m.k-als,.m.k-ala{background:linear-gradient(90deg,#eef3f8,#fbfdff 40%,#e6ecf2)}
+.m .tb{position:absolute;bottom:20px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:#2563c9;color:#fff;font-size:7.5px;font-weight:800;line-height:12px;text-align:center;box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.m.k-ovs{background:linear-gradient(90deg,#e2e3de,#f0f1ec 40%,#d9dad4)}
+.m .win{position:absolute;top:38px;left:10%;right:10%;height:30px;border-radius:3px;background:#2d3136;overflow:hidden}
+.m .win::after{content:"";position:absolute;inset:8px 0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--u)*.25),#36c76f calc(var(--u)*.25) calc(var(--u)*.75),transparent calc(var(--u)*.75) var(--u))}
+.m.sel{outline:3px solid var(--acc);outline-offset:1px;z-index:2}
+.m.pend{outline:3px dashed var(--acc);outline-offset:1px;z-index:2}
+.m.tok{outline:3px solid #0a8a4a;outline-offset:1px}
+.m.tbad{outline:3px solid #c62828;outline-offset:1px}
+.m.err::before{content:"!";position:absolute;top:-7px;right:-5px;z-index:3;width:16px;height:16px;border-radius:50%;background:#c62828;color:#fff;font-size:11px;font-weight:800;line-height:16px;text-align:center}
+.ins{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--acc);border-radius:2px;z-index:3;pointer-events:none}
+.ins.bad{background:#c62828}
+#ghost{position:fixed;z-index:70;pointer-events:none;opacity:.92;transform:translate(-50%,-60%) rotate(-2deg);filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
+#trash{margin-top:10px;border:2px dashed var(--bad);color:var(--bad);border-radius:12px;padding:12px;text-align:center;font-weight:800;display:none}
 body.dragging #trash{display:block}
 #trash.hot{background:var(--bad);color:#fff}
-/* edit */
-#edit{background:var(--card);border-radius:12px;padding:12px;margin-top:10px}
+/* draden */
+#wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:4;display:none}
+body.wiring #wires{display:block}
+body.wiring .m{cursor:crosshair}
+#wires text{font:800 10px Manrope,system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.wleg{display:none;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--mute);margin-top:8px}
+body.wiring .wleg{display:flex}
+.wleg span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:5px}
+/* paneel */
+.panel{border:2px solid var(--acc)}
+.iz{font-size:13px;font-weight:700;margin-top:6px}
 /* controle */
-.chk{list-style:none;padding:0;margin:0}.chk li{padding:8px 10px;border-radius:8px;margin-bottom:6px;background:var(--card);border-left:5px solid var(--line);font-size:15px}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.chk li{padding:8px 10px 8px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--line);font-size:14px;line-height:1.4}
 .chk .ok{border-color:var(--ok)}.chk .warn{border-color:var(--warn)}.chk .bad{border-color:var(--bad)}
 /* verklaring */
-#verkl{border:2px solid var(--ink);border-radius:14px;overflow:hidden}
-#verkl .top{background:var(--acc);color:#101418;padding:10px 14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-#verkl .top b{font-size:19px}
-#verkl table{width:100%;border-collapse:collapse;font-size:14px}
-#verkl th,#verkl td{text-align:left;padding:5px 10px;border-bottom:1px solid var(--line)}
-#verkl th{font-size:12px;color:var(--mute)}
-.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
-@media (prefers-reduced-motion:no-preference){.m{transition:transform .1s}}
+#verkl{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+#verkl .top{background:#101418;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+#verkl .top b{font-size:16px}#verkl .top span{font-size:13px;color:#c4ccd3;font-weight:700}
+#verkl table{width:100%;border-collapse:collapse;font-size:13px}
+#verkl th,#verkl td{text-align:left;padding:5px 7px;white-space:nowrap;border-bottom:1px solid var(--line);vertical-align:top}
+#verkl td:nth-child(2){white-space:normal;width:100%}
+#verkl th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+/* melding */
+#toast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 20px));z-index:80;padding:12px 14px 12px 16px;border-radius:14px;background:#101418;color:#fff;font-size:15px;font-weight:600;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.35);border-left:6px solid #3ddc84}
+#toast.bad{border-left-color:#ff5a5a}#toast.warn{border-left-color:#ffb020}#toast.info{border-left-color:var(--acc)}
+#toast b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;color:#c4ccd3}
+@media (prefers-reduced-motion:no-preference){#toast{transition:opacity .15s}}
 </style>
 </head>
 <body>
 <header>
   <h1>Meterkast indelen</h1>
-  <p>Sleep componenten op de rails. Tik op een module om hem te benoemen. Zet hem met Deel → Zet op beginscherm als eigen app op je iPhone.</p>
+  <p>Plaats, bedraad en controleer een groepenkast volgens NEN 1010</p>
 </header>
+<div class="bar">
+  <div class="seg" role="group" aria-label="Modus">
+    <button id="mPlace" type="button" aria-pressed="true">Plaatsen</button>
+    <button id="mWire" type="button" aria-pressed="false">Bedraden</button>
+  </div>
+  <a class="pill" id="stat" href="#chkCard"><i></i><span>Controle</span></a>
+  <span class="sp"></span>
+  <button id="undo" type="button" class="ghost" aria-label="Ongedaan maken">↶ Terug</button>
+</div>
 <main>
-  <div class="grid">
-    <label for="mkKlant">Klant of adres<input id="mkKlant" autocomplete="off" placeholder="Bijv. Prinsengracht 741"></label>
-    <label for="mkFase">Aansluiting<select id="mkFase"><option value="1">1-fase</option><option value="3">3-fase</option></select></label>
+  <div class="col colL">
+    <section class="card" id="setCard">
+      <h2>Aansluiting en kast</h2>
+      <div class="f2">
+        <label class="full" for="mkKlant">Klant of adres<input id="mkKlant" autocomplete="off" placeholder="Bijv. Prinsengracht 741"></label>
+        <label for="mkFase">Aansluiting<select id="mkFase"><option value="1">1-fase</option><option value="3">3-fase</option></select></label>
+        <label for="mkHz">Hoofdzekering<select id="mkHz"></select></label>
+        <label for="mkMerk">Componenten<select id="mkMerk"><option value="alg">Algemeen</option><option value="abb">ABB System pro M</option></select></label>
+        <label for="mkSerie" id="mkSerieL">ABB-serie automaten<select id="mkSerie"><option value="S200">S200 (6 kA)</option><option value="SH200">SH200 (6 kA, woning)</option><option value="S200M">S200M (10 kA)</option></select></label>
+        <label class="full" for="mkKast">Kastmaat<select id="mkKast"></select></label>
+      </div>
+      <div class="row" style="margin-top:10px"><button id="addRail" type="button">+ Rij erbij</button><button id="nieuw" type="button" class="ghost">Nieuwe kast</button></div>
+    </section>
+    <section class="card" id="palCard">
+      <h2>Componenten</h2>
+      <div id="pal"></div>
+      <p class="note">Sleep naar een rij in de kast, of tik om achteraan toe te voegen. Bij elke plaatsing controleert de app de regels.</p>
+    </section>
   </div>
 
-  <h2>Componenten</h2>
-  <div id="pal"></div>
-  <p class="note">Slepen naar een rail, of tikken om achteraan toe te voegen.</p>
+  <div class="col">
+    <section class="card kastcard">
+      <h2><span>Groepenkast</span><span id="kvrij"></span></h2>
+      <div id="kwrap"><div id="kast"></div></div>
+      <div id="trash">Hierheen slepen om te verwijderen</div>
+      <div class="wleg" id="wleg"></div>
+      <p class="note" id="modeNote">Sleep componenten op hun plek. Tik op een automaat om hem te benoemen.</p>
+    </section>
 
-  <h2>Kast</h2>
-  <div id="kast"></div>
-  <div id="trash">Hierheen slepen om te verwijderen</div>
-  <div class="row" style="margin-top:8px">
-    <button id="addRail" type="button">Rail toevoegen</button>
-    <label for="railTe" style="flex:1;min-width:140px">Breedte nieuwe rail<select id="railTe"><option value="12">12 modules</option><option value="13">13 modules</option><option value="18" selected>18 modules</option></select></label>
-    <button id="undo" type="button">Ongedaan maken</button>
-    <button id="nieuw" type="button">Nieuwe kast</button>
+    <section class="card panel" id="edit" hidden>
+      <h2><span id="eTitle">Groep</span></h2>
+      <div class="f2">
+        <label class="full" for="eLab">Naam<input id="eLab" autocomplete="off" placeholder="Bijv. Wcd keuken, wasmachine"></label>
+        <label for="eType">Type<select id="eType"></select></label>
+        <label for="eMm" id="eMmL">Kabel naar de groep<select id="eMm"></select></label>
+        <label for="eKar" id="eKarL">Karakteristiek<select id="eKar"></select></label>
+        <label for="eIn" id="eInL">Stroom<select id="eIn"></select></label>
+        <label for="eTyp" id="eTypL">Aardlektype<select id="eTyp"><option value="A">Type A</option><option value="F">Type F</option><option value="B">Type B</option><option value="AC">Type AC</option></select></label>
+        <label for="eIdn" id="eIdnL">Gevoeligheid<select id="eIdn"><option value="30">30 mA</option><option value="100">100 mA</option><option value="300">300 mA</option></select></label>
+      </div>
+      <p class="iz" id="eAbb"></p>
+      <p class="iz" id="eIz"></p>
+      <div class="row" style="margin-top:8px"><button id="eLeft" type="button" aria-label="Naar links">←</button><button id="eRight" type="button" aria-label="Naar rechts">→</button><button id="eDel" type="button" class="danger">Verwijderen</button><span class="sp"></span><button id="eKlaar" class="go" type="button">Klaar</button></div>
+    </section>
+
+    <section class="card panel" id="wpan" hidden>
+      <h2><span id="wTitle">Draad</span></h2>
+      <div id="wBody"></div>
+    </section>
   </div>
 
-  <div id="edit" hidden>
-    <div class="grid">
-      <label for="eLab">Naam van de groep<input id="eLab" autocomplete="off" placeholder="Bijv. Keuken, wasmachine"></label>
-      <label for="eType">Type<select id="eType"></select></label>
-    </div>
-    <div class="row" style="margin-top:8px"><button id="eLeft" type="button" aria-label="Naar links">←</button><button id="eRight" type="button" aria-label="Naar rechts">→</button><button id="eDel" type="button">Verwijderen</button><button id="eKlaar" class="go" type="button">Klaar</button></div>
+  <div class="col colR">
+    <section class="card" id="chkCard">
+      <h2>Controle door Kees</h2>
+      <ul class="chk" id="chk"></ul>
+      <div class="row" style="margin-top:8px" id="balRow"><button id="bal" type="button">Fasen verdelen</button></div>
+      <p class="note">Getoetst aan NEN 1010 voor woningen. Kabelwaarden: installatiemethode B2 (in buis), zonder correctie voor temperatuur of bundeling. Toets altijd ter plaatse.</p>
+    </section>
+    <section class="card" id="verCard">
+      <h2>Groepenverklaring</h2>
+      <div id="verkl"></div>
+      <div class="row" style="margin-top:8px"><button id="copy" type="button">Kopieer als tekst</button></div>
+      <p class="note" id="msg" role="status">Screenshot: zijknop en volume-omhoog tegelijk.</p>
+    </section>
   </div>
-
-  <h2>Controle door Kees</h2>
-  <ul class="chk" id="chk"></ul>
-  <p class="note">Richtlijnen uit NEN 1010 voor woningen. Altijd toetsen aan de norm en de situatie ter plaatse.</p>
-
-  <h2>Groepenverklaring</h2>
-  <div id="verkl"></div>
-  <div class="row" style="margin-top:8px"><button id="copy" type="button">Kopieer als tekst</button></div>
-  <p class="note" id="msg" role="status">Screenshot: zijknop en volume-omhoog tegelijk.</p>
 </main>
 <div id="ghost" hidden></div>
+<div id="toast" hidden role="status" aria-live="polite"></div>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* componenten: te = breedte in modules (17,5 mm) */
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmm=m=>String(m).replace('.',',');
+
+/* componenten: te = breedte in modules (17,5 mm), p = aantal fasen */
 const T={
-  hs2:{n:'Hoofdschakelaar 2P',k:'Hoofdschakelaar',te:2,c:'#f2c94c',kind:'hs'},
-  hs4:{n:'Hoofdschakelaar 4P',k:'Hoofdschakelaar',te:4,c:'#f2c94c',kind:'hs'},
-  als2:{n:'Aardlek 30 mA 2P',k:'Aardlek 30mA',te:2,c:'#7dd3fc',kind:'als'},
-  als4:{n:'Aardlek 30 mA 4P',k:'Aardlek 30mA',te:4,c:'#7dd3fc',kind:'als'},
-  b16:{n:'Groep B16',k:'B16',te:1,c:'#e5e7eb',kind:'grp'},
-  b20:{n:'Groep B20',k:'B20',te:1,c:'#e5e7eb',kind:'grp'},
-  c16:{n:'Groep C16',k:'C16',te:1,c:'#e5e7eb',kind:'grp'},
-  kook:{n:'Kookgroep 2× B16',k:'2×B16',te:2,c:'#fde68a',kind:'grp'},
-  b16_3:{n:'3-fase groep B16',k:'3×B16',te:3,c:'#fde68a',kind:'grp3'},
-  ala16:{n:'Aardlekautomaat B16',k:'ALA B16',te:1,c:'#a7f3d0',kind:'ala'},
-  ovs:{n:'Overspanningsbeveiliging',k:'OVS',te:2,c:'#c4b5fd',kind:'ovs'}
+  hs2:{s:'Hoofdschakelaar 2P',n:'Hoofdschakelaar 2-polig',k:'40A',te:2,kind:'hs',p:1,g:'Hoofd'},
+  hs4:{s:'Hoofdschakelaar 4P',n:'Hoofdschakelaar 4-polig',k:'40A',te:4,kind:'hs',p:3,g:'Hoofd'},
+  ovs2:{s:'OVS 1-fase',n:'Overspanningsbeveiliging 1-fase',k:'OVS',te:2,kind:'ovs',p:1,g:'Hoofd'},
+  ovs4:{s:'OVS 3-fase',n:'Overspanningsbeveiliging 3-fase',k:'OVS',te:4,kind:'ovs',p:3,g:'Hoofd'},
+  als2:{s:'Aardlek 2P',n:'Aardlekschakelaar 2-polig 30 mA',k:'30mA',te:2,kind:'als',p:1,g:'Aardlek'},
+  als4:{s:'Aardlek 4P',n:'Aardlekschakelaar 4-polig 30 mA',k:'30mA',te:4,kind:'als',p:3,g:'Aardlek'},
+  b10:{s:'Automaat B10',n:'Installatieautomaat B10',k:'B10',te:1,kind:'grp',p:1,In:10,g:'Groepen'},
+  b16:{s:'Automaat B16',n:'Installatieautomaat B16',k:'B16',te:1,kind:'grp',p:1,In:16,g:'Groepen'},
+  b20:{s:'Automaat B20',n:'Installatieautomaat B20',k:'B20',te:1,kind:'grp',p:1,In:20,g:'Groepen'},
+  c16:{s:'Automaat C16',n:'Installatieautomaat C16',k:'C16',te:1,kind:'grp',p:1,In:16,g:'Groepen'},
+  kook:{s:'Kookgroep 2×B16',n:'Kookgroep 2× B16 (2 fasen)',k:'2×B16',te:2,kind:'grp',p:2,In:16,g:'Groepen'},
+  b16_3:{s:'3-fase 3×B16',n:'3-fase groep 3× B16',k:'3×B16',te:3,kind:'grp',p:3,In:16,g:'Groepen'},
+  ala16:{s:'Aardlekautomaat',n:'Aardlekautomaat B16 30 mA',k:'B16',te:1,kind:'ala',p:1,In:16,g:'Aardlekautomaten'},
+  ala3:{s:'ALA 3-fase',n:'Aardlekautomaat 3-fase B16 (bijv. laadpaal)',k:'3×B16',te:4,kind:'ala',p:3,In:16,g:'Aardlekautomaten'}
 };
-const ALSC=['#2a6fd6','#d6437c','#3f8f55','#e5891b','#7b4bc4','#00838f'];
+const KAST=[[2,12],[3,12],[2,18],[3,18],[4,18],[5,18]];
+const ALSC=['#2a6fd6','#d6437c','#2f9e55','#e5891b','#7b4bc4','#00838f'];
+const PHC={L1:'#8b5a2b',L2:'#1b1d20',L3:'#8d949b',M:'#5b6ee1'};
+const MM=[1.5,2.5,4,6,10,16,25];
+const IZ2={1.5:16.5,2.5:23,4:30,6:38,10:52,16:69,25:90},IZ3={1.5:15,2.5:20,4:27,6:34,10:46,16:62,25:80};
+const iz=(mm,n)=>(n===3?IZ3:IZ2)[mm]||0;
+const minMm=(A,n)=>MM.find(m=>iz(m,n)>=A)||25;
+const HZ={'1':[25,35,40],'3':[25,35,40,50,63]};
 const KEY='fe-meterkast-v1';
-const leeg=()=>({klant:'',fase:'1',rails:[{te:18,items:[{id:uid(),t:'hs2',l:''},{id:uid(),t:'als2',l:''},{id:uid(),t:'b16',l:'Verlichting'},{id:uid(),t:'b16',l:'Wcd woonkamer'},{id:uid(),t:'b16',l:'Wcd keuken'},{id:uid(),t:'b16',l:'Wasmachine'},{id:uid(),t:'als2',l:''},{id:uid(),t:'b16',l:'Verlichting boven'},{id:uid(),t:'b16',l:'Wcd boven'},{id:uid(),t:'kook',l:'Inductie'}]},{te:18,items:[]}]});
 function uid(){return Math.random().toString(36).slice(2,9)}
+function mk(t,l=''){const T0=T[t],it={id:uid(),t,l,mm:T0.In?(T0.In<=10?1.5:2.5):null};initProps(it);return it}
+function initProps(it){const t=T[it.t];if(t.kind==='grp'||t.kind==='ala'){it.kar=it.kar||(/^c/.test(it.t)?'C':'B');it.In=it.In||t.In}
+  if(t.kind==='als'){it.In=it.In||40;it.typ=it.typ||'A';it.idn=it.idn||30}if(t.kind==='hs')it.In=it.In||40}
+const inOf=it=>it.In||T[it.t].In||0;
+const KAR=['B','C','D'],INS=[6,10,13,16,20,25,32,40],ALSIN=[25,40,63],HSIN=[40,63,80,100];
+function kort(it){const t=T[it.t];if(t.kind==='grp'||t.kind==='ala')return(t.p>1&&t.kind==='grp'?t.p+'×':'')+(it.kar||'B')+inOf(it);if(t.kind==='als')return it.idn+'mA';if(t.kind==='hs')return inOf(it)+'A';return t.k}
+function abb(it){const t=T[it.t],ser=S.serie||'S200',pre=ser==='SH200'?'SH20':'S20',suf=ser==='S200M'?'M':'';
+  if(t.kind==='grp'){const code=`${pre}${t.p===3?3:1}${suf}-${it.kar}${inOf(it)}`;return t.p===2?'2× '+code:code}
+  if(t.kind==='ala')return t.p===3?`DS203NC ${it.kar}${inOf(it)} A30`:`DS201 ${it.kar}${inOf(it)} ${it.typ==='AC'?'AC':'A'}30`;
+  if(t.kind==='als')return`F20${t.p===3?4:2} ${it.typ}-${inOf(it)}/${String(it.idn/1000).replace('.',',')}`;
+  if(t.kind==='hs')return`SD20${t.p===3?4:2}/${inOf(it)}`;
+  if(t.kind==='ovs')return t.p===3?'OVR T2 3N 40 275 P':'OVR T2 1N 40 275 P';return''}
+const isAbb=()=>S.merk==='abb';
+
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
-if(!S||!Array.isArray(S.rails))S=leeg();
 const hist=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
 const used=r=>r.items.reduce((a,i)=>a+(T[i.t]?.te||1),0);
-let sel=null;
+let sel=null,wiring=false,pend=null,wsel=null;
 
-/* palet */
-$('pal').innerHTML=Object.entries(T).map(([k,t])=>`<div class="pi" data-t="${k}" role="button" tabindex="0" aria-label="${t.n} toevoegen"><i style="width:${t.te*12}px;background:${t.c}"></i><span>${t.n}<br><small style="color:var(--mute);font-weight:500">${t.te} module${t.te>1?'s':''}</small></span></div>`).join('');
-$('eType').innerHTML=Object.entries(T).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
-
-/* indeling afleiden: welk aardlek beveiligt welke groep, nummering */
-function analyse(){let nr=0;const groepen=[],alsList=[];
-  S.rails.forEach((r,ri)=>{let cur=null;r.items.forEach(it=>{const t=T[it.t];if(!t)return;
-    if(t.kind==='als'){cur={id:it.id,naam:'Aardlek '+(alsList.length+1),c:ALSC[alsList.length%ALSC.length],n:0,t:it.t};alsList.push(cur);it._als=null;return}
-    if(t.kind==='grp'||t.kind==='grp3'||t.kind==='ala'){nr++;it._nr=nr;it._als=t.kind==='ala'?null:cur;if(cur&&t.kind!=='ala')cur.n++;groepen.push({it,t,ri,als:it._als});return}
-    it._nr=null;it._als=null;});});
-  return {groepen,alsList};}
-
-function controles(a){const o=[],fase=S.fase;
-  const hs=S.rails.flatMap(r=>r.items).filter(i=>T[i.t]?.kind==='hs');
-  if(!hs.length)o.push(['bad','Geen hoofdschakelaar. Elke meterkast heeft een hoofdschakelaar nodig.']);
-  if(hs.length>1)o.push(['warn','Meer dan één hoofdschakelaar: klopt dat?']);
-  if(hs.length&&fase==='3'&&!hs.some(i=>i.t==='hs4'))o.push(['bad','3-fase aansluiting met een 2-polige hoofdschakelaar: gebruik een 4-polige.']);
-  a.alsList.forEach(x=>{if(x.n>4)o.push(['bad',`${x.naam} beveiligt ${x.n} groepen. Richtlijn: maximaal 4 eindgroepen per aardlekschakelaar.`]);if(x.n===0)o.push(['warn',`${x.naam} heeft geen groepen erachter.`]);});
-  const zonder=a.groepen.filter(g=>!g.als&&g.t.kind!=='ala');
-  if(zonder.length)o.push(['bad',`${zonder.length} groep(en) zonder aardlekbeveiliging (groep ${zonder.map(g=>g.it._nr).join(', ')}). Zet ze rechts van een aardlek of gebruik aardlekautomaten.`]);
-  const tot=a.groepen.length;
-  if(tot>4&&a.alsList.length<2&&!a.groepen.some(g=>g.t.kind==='ala'))o.push(['warn','Meer dan 4 groepen op één aardlek: verdeel over minimaal 2 aardlekschakelaars, zodat bij een storing niet alles uitvalt.']);
-  if(fase==='1'&&a.groepen.some(g=>g.t.kind==='grp3'))o.push(['bad','3-fase groep in een 1-fase kast.']);
-  const g3=a.groepen.filter(g=>g.t.kind==='grp3'&&g.als);
-  g3.forEach(g=>{const als=S.rails.flatMap(r=>r.items).find(i=>i.id===g.als.id);if(als&&als.t!=='als4')o.push(['bad',`3-fase groep ${g.it._nr} zit achter een 2-polig aardlek: gebruik een 4-polig aardlek.`])});
-  S.rails.forEach((r,i)=>{const u=used(r);if(u>r.te)o.push(['bad',`Rail ${i+1} is te vol: ${u} van ${r.te} modules.`])});
-  const vrij=S.rails.reduce((a,r)=>a+Math.max(0,r.te-used(r)),0);
-  if(vrij<2)o.push(['warn','Bijna geen ruimte over. Houd ruimte vrij voor uitbreiding, zoals een laadpaal of zonnepanelen.']);
-  const naamloos=a.groepen.filter(g=>!g.it.l).length;
-  if(naamloos)o.push(['warn',`${naamloos} groep(en) zonder naam. Benoem ze voor de groepenverklaring.`]);
-  if(!o.some(x=>x[0]!=='ok'))o.push(['ok','Geen opmerkingen. Netjes ingedeeld.']);
-  return o;}
-
-function draw(){const a=analyse();
-  $('kast').innerHTML=S.rails.map((r,ri)=>`<div class="rail" data-r="${ri}"><div class="lab"><span>Rail ${ri+1}</span><span>${used(r)} van ${r.te} modules${S.rails.length>1&&!r.items.length?` · <a href="#" data-delrail="${ri}">rail weg</a>`:''}</span></div><div class="track" data-r="${ri}" style="--u:calc(100% / ${r.te})">${r.items.map(it=>{const t=T[it.t]||T.b16;const als=it._als;return `<div class="m${sel===it.id?' sel':''}${als?' sub':''}" data-id="${it.id}" style="width:calc(100% / ${r.te} * ${t.te});background:${t.c};${als?`--sc:${als.c}`:''}" role="button" tabindex="0" aria-label="${esc(t.n)}${it.l?', '+esc(it.l):''}"><span class="nr">${it._nr??''}</span><span class="lv"></span><b>${esc(t.k)}</b></div>`}).join('')}</div></div>`).join('');
-  $('chk').innerHTML=controles(a).map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
-  const alsOf=id=>a.alsList.find(x=>x.id===id);
-  $('verkl').innerHTML=`<div class="top"><b>Groepenverklaring</b><span>${esc(S.klant||'')}${S.klant?' · ':''}${S.fase==='3'?'3-fase':'1-fase'}</span></div><table><thead><tr><th>Nr</th><th>Groep</th><th>Beveiliging</th><th>Aardlek</th></tr></thead><tbody>${a.groepen.length?a.groepen.map(g=>`<tr><td><b>${g.it._nr}</b></td><td>${esc(g.it.l||'–')}</td><td>${esc(g.t.k)}</td><td>${g.t.kind==='ala'?'eigen (ALA)':g.als?`<span class="sw" style="background:${g.als.c}"></span>${esc(g.als.naam)}`:'<b style="color:var(--bad)">geen</b>'}</td></tr>`).join(''):'<tr><td colspan="4">Nog geen groepen.</td></tr>'}</tbody></table>`;
-  window.__txt=[`Groepenverklaring ${S.klant||''} (${S.fase==='3'?'3-fase':'1-fase'})`,...a.groepen.map(g=>`${g.it._nr}. ${g.it.l||'-'} | ${g.t.k} | ${g.t.kind==='ala'?'ALA':g.als?g.als.naam:'geen aardlek'}`)].join('\n');
-  const it=findItem(sel);$('edit').hidden=!it;if(it){$('eLab').value=it.l||'';$('eType').value=it.t}
-  save();}
-function findItem(id){for(const r of S.rails){const i=r.items.find(x=>x.id===id);if(i)return i}return null}
+/* ---------- model ---------- */
+const all=()=>S.rails.flatMap(r=>r.items);
+const item=id=>all().find(i=>i.id===id)||null;
+const ty=id=>id==='net'?{kind:'net',p:S.fase==='3'?3:1,n:'kWh-meter'}:(item(id)?T[item(id).t]:null);
+const feedW=id=>S.wires.find(w=>w.t===id);
+const kidsW=id=>S.wires.filter(w=>w.f===id);
 function loc(id){for(let ri=0;ri<S.rails.length;ri++){const ix=S.rails[ri].items.findIndex(x=>x.id===id);if(ix>=0)return[ri,ix]}return null}
+let ALS={};
+function number(){let n=0,a=0;ALS={};all().forEach(i=>{const t=T[i.t];if(!t)return;if(t.kind==='als'){ALS[i.id]=a++;i._nr=null}else if(t.kind==='grp'||t.kind==='ala')i._nr=++n;else i._nr=null})}
+function naam(id){if(id==='net')return'de kWh-meter';const it=item(id);if(!it)return'?';const t=T[it.t];
+  if(t.kind==='als')return'aardlek '+((ALS[id]??0)+1);if(t.kind==='hs')return'de hoofdschakelaar';if(t.kind==='ovs')return'de overspanningsbeveiliging';
+  return'groep '+(it._nr??'?')+(it.l?' ('+it.l+')':'')}
+function phases(id,d=0){if(S.fase!=='3')return['L1'];if(d>30)return[];if(id==='net')return['L1','L2','L3'];
+  const t=ty(id);if(!t)return[];const w=feedW(id);if(!w)return t.p===3?['L1','L2','L3']:[];
+  const src=phases(w.f,d+1);if(src.length<=t.p)return src.slice();
+  if(t.p===1)return[w.ph&&src.includes(w.ph)?w.ph:src[0]];
+  if(t.p===2){const pr=(w.ph||'L1L2').match(/L\d/g).filter(x=>src.includes(x));return pr.length===2?pr:src.slice(0,2)}
+  return src.slice()}
+const needsPh=w=>S.fase==='3'&&phases(w.f).length===3&&(ty(w.t)?.p||3)<3;
+function load(skip){const L={L1:0,L2:0,L3:0};all().forEach(i=>{const t=T[i.t];if(i.id===skip||!(t.kind==='grp'||t.kind==='ala'))return;phases(i.id).forEach(p=>L[p]++)});return L}
+function autoPh(f,t){const tp=ty(t)?.p;if(S.fase!=='3'||phases(f).length<3||tp>=3)return null;const L=load(t);const o=['L1','L2','L3'].sort((a,b)=>L[a]-L[b]);return tp===1?o[0]:[o[0],o[1]].sort().join('')}
+const poles=t=>(ty(t)?.p===3&&S.fase==='3')?3:2;
+const defMm=t=>[10,16,25].find(m=>iz(m,poles(t))>=S.hz)||25;
+function balance(){if(S.fase!=='3')return 0;const L={L1:0,L2:0,L3:0};let n=0;
+  const ws=S.wires.filter(needsPh);ws.forEach(w=>w.ph=null);
+  const gw=w=>{const k=ty(w.t).kind;return k==='als'?Math.max(1,kidsW(w.t).filter(x=>ty(x.t)?.kind==='grp').length):1};
+  /* vaste belasting: groepen op 3 fasen */
+  all().forEach(i=>{const t=T[i.t];if((t.kind==='grp'||t.kind==='ala')&&t.p===3&&feedW(i.id)){L.L1++;L.L2++;L.L3++}});
+  ws.sort((a,b)=>gw(b)-gw(a)||ty(b.t).p-ty(a.t).p).forEach(w=>{const o=['L1','L2','L3'].sort((a,b)=>L[a]-L[b]),p=ty(w.t).p,g=gw(w);
+    if(p===1){w.ph=o[0];L[o[0]]+=g}else{w.ph=[o[0],o[1]].sort().join('');L[o[0]]+=g;L[o[1]]+=g}n++});return n}
+function connect(f,t){S.wires=S.wires.filter(w=>w.t!==t);const w={f,t,mm:defMm(t),ph:null};S.wires.push(w);w.ph=autoPh(f,t)}
 
-/* slepen met pointer events: werkt met vinger en muis */
-const ghost=$('ghost');let drag=null;
-function start(e,src){if(e.button>0)return;const el=e.currentTarget;drag={src,x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId,el};}
-function move(e){if(!drag||e.pointerId!==drag.pid)return;
-  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;drag.moved=true;document.body.classList.add('dragging');
-    const t=T[drag.src.t];const u=document.querySelector('.track')?.clientWidth/(S.rails[0]?.te||18)||20;
-    ghost.hidden=false;ghost.className='m';ghost.style.cssText=`width:${t.te*u}px;height:76px;background:${t.c}`;ghost.innerHTML=`<span class="nr"></span><span class="lv"></span><b>${esc(t.k)}</b>`;}
-  e.preventDefault();drag.cy=e.clientY;drag.cx=e.clientX;if(!drag.as)drag.as=setInterval(()=>{if(!drag){return}const y=drag.cy,h=innerHeight,v=y<70?-(70-y)/3:y>h-70?(y-(h-70))/3:0;if(v)scrollBy(0,v)},16);ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
-  const tgt=target(e.clientX,e.clientY);document.querySelectorAll('.ins').forEach(x=>x.remove());$('trash').classList.toggle('hot',!!tgt?.trash);
-  if(tgt&&tgt.track){const m=document.createElement('div');m.className='ins';m.style.left=tgt.px+'px';tgt.track.appendChild(m)}}
+/* regels die bij het component zelf horen */
+function placeBad(B,id){
+  if(S.fase==='1'&&B.p>1)return B.kind==='hs'?'Op een 1-fase aansluiting gebruik je een 2-polige hoofdschakelaar (fase en nul).':B.kind==='ovs'?'Op een 1-fase aansluiting hoort een 1-fase overspanningsbeveiliging.':B.kind==='als'?'Een 4-polig aardlek heeft drie fasen nodig. Deze kast heeft een 1-fase aansluiting: gebruik een 2-polig aardlek.':`${cap(B.n)} heeft ${B.p===2?'twee':'drie'} fasen nodig. Deze kast heeft een 1-fase aansluiting. Laat de netbeheerder verzwaren naar 3-fase, of kies een 1-fase groep.`;
+  if(S.fase==='3'&&B.kind==='hs'&&B.p<3)return'Op een 3-fase aansluiting moet de hoofdschakelaar 4-polig zijn: hij moet alle fasen en de nul tegelijk afschakelen.';
+  if(S.fase==='3'&&B.kind==='ovs'&&B.p<3)return'Op een 3-fase aansluiting hoort een 3-fase overspanningsbeveiliging, die alle fasen beschermt.';
+  if(B.kind==='hs'&&all().some(i=>i.id!==id&&T[i.t].kind==='hs'))return'Er zit al een hoofdschakelaar in de kast. Eén hoofdschakelaar per installatie.';
+  if(B.kind==='ovs'&&all().some(i=>i.id!==id&&T[i.t].kind==='ovs'))return'Er zit al een overspanningsbeveiliging in de kast.';
+  return null}
+
+/* mag f (voeding) naar t (component)? */
+function check(f,t){number();const A=ty(f),B=ty(t),w=[];
+  if(!A||!B)return{bad:'Onbekend component.'};
+  if(f===t)return{bad:'Een component kan zichzelf niet voeden.'};
+  if(t==='net')return{bad:'De kWh-meter is het begin van de installatie. Sleep de draad vanaf de kWh-meter naar de hoofdschakelaar.'};
+  for(let x=f,i=0;x&&x!=='net'&&i<40;i++){x=feedW(x)?.f;if(x===t)return{bad:`Deze draad maakt een rondje: ${naam(t)} voedt ${naam(f)} al.`}}
+  const pb=placeBad(B,t);if(pb)return{bad:pb};
+  if(A.kind==='net'){
+    if(B.kind!=='hs')return{bad:`Na de kWh-meter komt eerst de hoofdschakelaar, die de hele installatie in één keer vrijschakelt. ${cap(naam(t))} mag daar niet direct op.`};
+    if(kidsW('net').some(x=>x.t!==t))return{bad:'De kWh-meter voedt al een hoofdschakelaar.'};
+  }else if(A.kind==='hs'){
+    if(B.kind==='hs')return{bad:'Twee hoofdschakelaars achter elkaar heeft geen zin. Eén hoofdschakelaar per installatie.'};
+    if(B.kind==='grp')return{bad:`Een eindgroep mag niet direct achter de hoofdschakelaar. In een woning heeft elke eindgroep aanvullende bescherming nodig met een aardlek van 30 mA (NEN 1010, 411.3.3 en 415.1). Zet ${naam(t)} achter een aardlekschakelaar of gebruik een aardlekautomaat.`};
+  }else if(A.kind==='als'){
+    if(B.kind==='als')return{bad:'Twee aardlekschakelaars van 30 mA achter elkaar zijn niet selectief: bij een fout weet je niet welke afschakelt. Voed elk aardlek vanaf de hoofdschakelaar.'};
+    if(B.kind==='hs')return{bad:'De hoofdschakelaar komt direct na de kWh-meter, niet achter een aardlek.'};
+    if(B.kind==='ovs')return{bad:'De overspanningsbeveiliging hoort direct achter de hoofdschakelaar, vóór de aardlekschakelaars (NEN 1010, 534). Achter een aardlek laat een overspanning het aardlek afschakelen en is de rest niet beschermd.'};
+    if(B.kind==='ala')w.push(`Aardlekautomaat achter een aardlekschakelaar geeft dubbele 30 mA-beveiliging: bij lekstroom kan de verkeerde afschakelen. Voed hem liever direct vanaf de hoofdschakelaar.`);
+    if(B.kind==='grp'&&(item(f).idn||30)>30)return{bad:`${cap(naam(f))} is ${item(f).idn} mA. Eindgroepen in een woning hebben een aardlek van maximaal 30 mA nodig (NEN 1010, 415.1).`};
+    if(B.kind==='grp'){const n=kidsW(f).filter(x=>x.t!==t&&ty(x.t)?.kind==='grp').length;
+      if(n>=4)return{bad:`${cap(naam(f))} heeft al 4 eindgroepen. Maximaal 4 eindgroepen per aardlekschakelaar (NEN 1010, woningen). Kies een ander aardlek of gebruik een aardlekautomaat.`}}
+  }else return{bad:`${cap(T[item(f).t].n)} is een eindcomponent: daar mag niets achter worden aangesloten.`};
+  if(S.fase==='3'){const src=phases(f).length;
+    if(src&&B.p>src)return{bad:`${cap(B.n)} heeft ${B.p===2?'twee':'drie'} fasen nodig, maar ${naam(f)} levert er maar ${src===1?'één':src}. ${B.kind==='grp'?'Zet hem achter een 4-polig aardlek.':'Voed hem vanaf de 4-polige hoofdschakelaar.'}`}}
+  const it=item(t);
+  if(it&&/laad/i.test(it.l||'')&&B.kind!=='ala')w.push('Een laadpaal hoort op een eigen aardlekautomaat, met detectie van DC-lekstroom in de laadpaal of een type B (NEN 1010, 722).');
+  return{warn:w}}
+
+/* voeding die past bij de plek in de kast */
+function cand(id){const t=T[item(id).t];if(t.kind==='hs')return'net';const hs=all().find(i=>T[i.t].kind==='hs');
+  if(t.kind!=='grp')return hs?.id||null;
+  const fl=all(),ix=fl.findIndex(i=>i.id===id);for(let j=ix-1;j>=0;j--)if(T[fl[j].t].kind==='als')return fl[j].id;return null}
+function autowire(){all().forEach(i=>{if(feedW(i.id))return;const c=cand(i.id);if(c&&!check(c,i.id).bad)connect(c,i.id)})}
+function normalize(){const ids=new Set(all().map(i=>i.id));ids.add('net');
+  S.wires=S.wires.filter(w=>ids.has(w.f)&&ids.has(w.t)&&w.f!==w.t);
+  const seen=new Set();S.wires=S.wires.filter(w=>!seen.has(w.t)&&seen.add(w.t));
+  S.wires.forEach(w=>{if(!MM.includes(w.mm))w.mm=defMm(w.t);if(!needsPh(w)){w.ph=null;return}
+    const p=ty(w.t).p;if(p===1&&!/^L[123]$/.test(w.ph||''))w.ph=autoPh(w.f,w.t);if(p===2&&!/^L[123]L[123]$/.test(w.ph||''))w.ph=autoPh(w.f,w.t)});
+  all().forEach(i=>{if(T[i.t].In&&!MM.includes(i.mm))i.mm=2.5})}
+
+/* proberen op een kopie: alleen bij succes overnemen */
+function sim(fn){const keep=S;S=JSON.parse(JSON.stringify(S));let r;try{r=fn()||{}}catch(e){r={bad:'Dat lukt niet: '+e.message}}r.warn=r.warn||[];r.state=S;S=keep;return r}
+function placeIn(src,ri,ix){return sim(()=>{const r=S.rails[ri],t=T[src.t];let it;
+  if(src.id){const l=loc(src.id);if(!l)return{bad:'Component niet gevonden.'};
+    if(l[0]!==ri&&used(r)+t.te>r.te)return{bad:`Rij ${ri+1} heeft geen ${t.te} modules vrij. Maak ruimte of voeg een rij toe.`};
+    it=S.rails[l[0]].items.splice(l[1],1)[0]}
+  else{if(used(r)+t.te>r.te)return{bad:`Rij ${ri+1} heeft geen ${t.te} modules vrij. Maak ruimte of voeg een rij toe.`};it=mk(src.t)}
+  r.items.splice(Math.min(ix,r.items.length),0,it);number();
+  const pb=placeBad(t,it.id);if(pb)return{bad:pb};
+  const fw=feedW(it.id),c=cand(it.id),warn=[];let ok=src.id?'Verplaatst.':`${cap(t.n)} geplaatst.`;
+  if(!src.id||!fw||(t.kind==='grp'&&ty(fw.f)?.kind==='als'&&c&&c!==fw.f)){
+    if(c){const res=check(c,it.id);if(res.bad)return{bad:res.bad};connect(c,it.id);warn.push(...res.warn);ok=`${cap(t.n)} aangesloten op ${naam(c)}.`}
+    else if(!fw)warn.push(t.kind==='grp'?'Nog niet aangesloten. Zet hem rechts van een aardlekschakelaar, of verbind hem in Bedraden.':t.kind==='hs'?'':'Nog niet aangesloten. Plaats eerst een hoofdschakelaar, of verbind hem in Bedraden.')}
+  for(const k of kidsW(it.id)){const r2=check(it.id,k.t);if(r2.bad)return{bad:r2.bad}}
+  autowire();return{warn:warn.filter(Boolean),ok,id:it.id}})}
+function wireIn(f,t){return sim(()=>{const r=check(f,t);if(r.bad)return r;connect(f,t);return{warn:r.warn,ok:`${cap(naam(t))} wordt nu gevoed door ${naam(f)}.`}})}
+
+/* ---------- melding ---------- */
+let tt;function toast(kind,txt,ms){const el=$('toast');if(!txt){el.hidden=true;return}el.className=kind;
+  el.innerHTML=`<b>${{bad:'Mag niet',warn:'Let op',ok:'In orde',info:'Bedraden'}[kind]}</b>${esc(txt)}`;el.hidden=false;clearTimeout(tt);if(ms!==0)tt=setTimeout(()=>el.hidden=true,ms||(kind==='bad'?9000:4500))}
+$('toast').addEventListener('click',()=>$('toast').hidden=true);
+function apply(r,label){if(r.bad){toast('bad',r.bad);return false}snap();S=r.state;draw();
+  if(r.warn.length)toast('warn',r.warn.join(' '));else toast('ok',r.ok||label||'In orde.');return true}
+
+/* ---------- tekenen ---------- */
+function modHtml(tk,o={}){const t=T[tk],it=o.it;const lab=it?kort(it):t.k;const br=it&&isAbb()?`<span class="br">ABB</span>`:'';return`<div class="m k-${t.kind}${o.cls||''}"${o.id?` data-id="${o.id}"`:''} style="width:calc(var(--u) * ${t.te})"${o.attrs||''}><i class="sc t"></i>${br}<span class="rt">${esc(lab)}</span>${t.kind==='ovs'?'<span class="win"></span>':'<span class="lv"><i></i></span>'}${t.kind==='als'||t.kind==='ala'?'<span class="tb">T</span>':''}<i class="sc b"></i></div>`}
+const groups=['Hoofd','Aardlek','Groepen','Aardlekautomaten'];
+function fillPal(){$('pal').innerHTML=groups.map(g=>`<div class="palg">${g}</div><div class="pal">${Object.entries(T).filter(([,t])=>t.g===g).map(([k,t])=>`<div class="pi" data-t="${k}" role="button" tabindex="0" aria-label="${esc(t.n)} toevoegen" title="${esc(t.n)}"><span class="mini" style="--u:20px;width:${t.te*10}px">${modHtml(k)}</span><span>${esc(t.s)}<small>${isAbb()?esc(abb(mkTmp(k)))+' · ':''}${t.te} module${t.te>1?'s':''}</small></span></div>`).join('')}</div>`).join('')}
+const mkTmp=k=>{const it={t:k,l:''};initProps(it);return it};
+$('eType').innerHTML=Object.entries(T).map(([k,t])=>`<option value="${k}">${esc(t.n)}</option>`).join('');
+$('eMm').innerHTML=MM.map(m=>`<option value="${m}">${fmm(m)} mm²</option>`).join('');
+$('mkKast').innerHTML=KAST.map(([n,te],i)=>`<option value="${i}">${n} rijen × ${te} modules (${n*te})</option>`).join('');
+function fillHz(){$('mkHz').innerHTML=HZ[S.fase].map(a=>`<option value="${a}">${S.fase==='3'?'3×':'1×'}${a} A</option>`).join('');$('mkHz').value=S.hz}
+
+let U=20;
+function controles(){number();const o=[],items=all(),hz=S.hz;const bad=new Set();
+  if(!items.some(i=>T[i.t].kind==='hs'))o.push(['bad','Geen hoofdschakelaar. Elke installatie heeft een hoofdschakelaar die alles in één keer vrijschakelt.']);
+  items.forEach(i=>{const pb=placeBad(T[i.t],i.id);if(pb){o.push(['bad',`${cap(naam(i.id))}: ${pb}`]);bad.add(i.id)}});
+  S.wires.forEach(w=>{const r=check(w.f,w.t);if(r.bad){if(!bad.has(w.t))o.push(['bad',r.bad]);bad.add(w.t)}else r.warn.forEach(x=>o.push(['warn',x]));
+    const n=poles(w.t);if(iz(w.mm,n)<hz){o.push(['bad',`De draad van ${naam(w.f)} naar ${naam(w.t)} is ${fmm(w.mm)} mm² en kan ${iz(w.mm,n)} A aan, maar de hoofdzekering is ${hz} A. Gebruik minimaal ${fmm(minMm(hz,n))} mm² (NEN 1010, 433.1).`]);bad.add(w.t)}});
+  items.forEach(i=>{const t=T[i.t];if(!feedW(i.id)){o.push(['warn',`${cap(naam(i.id))} is niet aangesloten.`]);bad.add(i.id)}
+    if(t.In){const n=t.p===3?3:2,z=iz(i.mm,n);if(z<inOf(i)){o.push(['bad',`${cap(naam(i.id))}: de kabel van ${fmm(i.mm)} mm² kan ${z} A aan, de automaat is ${inOf(i)} A. Kies een dikkere kabel of een lichtere automaat (NEN 1010, 433.1: In ≤ Iz).`]);bad.add(i.id)}}
+    if(t.kind==='als'&&!kidsW(i.id).length)o.push(['warn',`${cap(naam(i.id))} heeft nog geen groepen.`])});
+  items.forEach(i=>{const t=T[i.t];
+    if(t.kind==='hs'&&inOf(i)<hz){o.push(['bad',`Hoofdschakelaar van ${inOf(i)} A bij een hoofdzekering van ${hz} A. De hoofdschakelaar moet minimaal ${hz} A aankunnen.`]);bad.add(i.id)}
+    if(t.kind==='als'&&inOf(i)<hz)o.push(['warn',`${cap(naam(i.id))} is ${inOf(i)} A, de hoofdzekering ${hz} A. Een aardlek beveiligt zichzelf niet tegen overbelasting: kies ${ALSIN.find(a=>a>=hz)||63} A, of zorg dat de groepen erachter samen niet boven ${inOf(i)} A komen.`]);
+    if(t.kind==='als'&&i.typ==='AC')o.push(['warn',`${cap(naam(i.id))} is type AC. Dat herkent geen pulserende DC-lekstroom van moderne apparaten; gebruik type A.`]);
+    if((t.kind==='grp'||t.kind==='ala')&&i.kar==='D')o.push(['warn',`${cap(naam(i.id))} heeft D-karakteristiek. Controleer of de lusimpedantie laag genoeg is voor op tijd afschakelen (NEN 1010, 411.3.2).`])});
+  if(!items.some(i=>T[i.t].kind==='ovs'))o.push(['warn','Geen overspanningsbeveiliging. Volgens NEN 1010 (443) is die in woningen bijna altijd verplicht, tenzij een risicoberekening anders uitwijst.']);
+  const als=items.filter(i=>T[i.t].kind==='als'),licht=items.filter(i=>/licht/i.test(i.l||'')&&feedW(i.id));
+  if(als.length>1&&licht.length>1&&new Set(licht.map(i=>feedW(i.id).f)).size===1)o.push(['warn','Alle verlichting zit op één aardlek. Verdeel de verlichting over meerdere aardlekken, zodat je bij een storing niet in het donker staat.']);
+  if(S.fase==='3'){const L=load(),v=Object.values(L);if(Math.max(...v)-Math.min(...v)>=2)o.push(['warn',`Fasen ongelijk belast: L1 ${L.L1}, L2 ${L.L2}, L3 ${L.L3} groepen. Tik op Fasen verdelen, of kies per groep de fase in Bedraden.`])}
+  S.rails.forEach((r,i)=>{const u=used(r);if(u>r.te)o.push(['bad',`Rij ${i+1} is te vol: ${u} van ${r.te} modules.`])});
+  const vrij=S.rails.reduce((a,r)=>a+Math.max(0,r.te-used(r)),0);
+  if(vrij<4)o.push(['warn',`Nog ${vrij} modules vrij. Houd ruimte voor uitbreiding, zoals een laadpaal of zonnepanelen, of zet er een rij bij.`]);
+  const nl=items.filter(i=>i._nr&&!i.l).length;if(nl)o.push(['warn',`${nl} groep${nl>1?'en':''} zonder naam. Benoem ze voor de groepenverklaring.`]);
+  const seen=new Set(),out=o.filter(([,t])=>!seen.has(t)&&seen.add(t));
+  if(!out.length)out.push(['ok','Alles volgens de regels. Netjes ingedeeld.']);
+  out.sort((a,b)=>({bad:0,warn:1,ok:2}[a[0]]-{bad:0,warn:1,ok:2}[b[0]]));
+  return{list:out,bad}}
+
+function draw(){normalize();number();
+  const maxTe=Math.max(...S.rails.map(r=>r.te));
+  U=Math.max(16,Math.min(34,Math.floor(($('kwrap').clientWidth-26)/maxTe)));
+  const kast=$('kast');kast.style.setProperty('--u',U+'px');
+  const C=controles();const vrij=S.rails.reduce((a,r)=>a+Math.max(0,r.te-used(r)),0);
+  $('kvrij').textContent=`${vrij} modules vrij`;
+  kast.innerHTML=`<div class="kop"><div class="m net${pend==='net'?' pend':''}" data-id="net" role="button" tabindex="0" aria-label="kWh-meter, ${S.fase==='3'?'3×':'1×'}${S.hz} A"><b>000123</b>kWh · ${S.fase==='3'?'3×':'1×'}${S.hz} A</div><span class="kinfo">${S.fase==='3'?'3-fase':'1-fase'} aansluiting</span></div>`+
+    S.rails.map((r,ri)=>`<div class="rij" data-r="${ri}"><div class="lab"><span>Rij ${ri+1}</span><span>${used(r)} / ${r.te}${S.rails.length>1&&!r.items.length?` · <a href="#" data-delrail="${ri}">rij weg</a>`:''}</span></div>
+      <div class="track" data-r="${ri}" style="width:calc(var(--u) * ${r.te})">${r.items.map(it=>modHtml(it.t,{it,id:it.id,cls:(sel===it.id?' sel':'')+(pend===it.id?' pend':'')+(C.bad.has(it.id)?' err':''),attrs:` role="button" tabindex="0" aria-label="${esc(T[it.t].n)}${it.l?', '+esc(it.l):''}"`})).join('')}</div>
+      <div class="strip" style="width:calc(var(--u) * ${r.te})">${r.items.map(it=>{const fw=feedW(it.id),a=fw&&ty(fw.f)?.kind==='als'?ALSC[ALS[fw.f]%ALSC.length]:T[it.t].kind==='als'?ALSC[ALS[it.id]%ALSC.length]:'';return`<span style="width:calc(var(--u) * ${T[it.t].te});${a?`--sc:${a}`:''}">${T[it.t].kind==='als'?'A'+(ALS[it.id]+1):it._nr??''}</span>`}).join('')}</div></div>`).join('')+
+    `<svg id="wires" aria-hidden="true"></svg>`;
+  /* status */
+  const nb=C.list.filter(x=>x[0]==='bad').length,nw=C.list.filter(x=>x[0]==='warn').length;
+  const st=$('stat');st.className='pill'+(nb?' bad':nw?' warn':'');st.querySelector('span').textContent=nb?`${nb} fout${nb>1?'en':''}`:nw?`${nw} aandachtspunt${nw>1?'en':''}`:'In orde';
+  $('balRow').hidden=S.fase!=='3';
+  $('chk').innerHTML=C.list.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
+  /* verklaring */
+  const gr=all().filter(i=>i._nr);const f3=S.fase==='3';
+  const aard=i=>{const fw=feedW(i.id);if(T[i.t].kind==='ala')return'eigen (ALA)';if(fw&&ty(fw.f)?.kind==='als')return'A'+(ALS[fw.f]+1);return'geen'};
+  $('verkl').innerHTML=`<div class="top"><b>Groepenverklaring</b><span>${esc(S.klant||'')}${S.klant?' · ':''}${f3?'3×':'1×'}${S.hz} A</span></div><table><thead><tr><th>Nr</th><th>Groep</th><th>Autom.</th>${isAbb()?'<th>Type</th>':''}<th>mm²</th><th>Aardlek</th>${f3?'<th>Fase</th>':''}</tr></thead><tbody>${gr.length?gr.map(i=>{const fw=feedW(i.id),c=fw&&ty(fw.f)?.kind==='als'?ALSC[ALS[fw.f]%ALSC.length]:'';return`<tr><td><b>${i._nr}</b></td><td>${esc(i.l||'–')}</td><td>${esc(kort(i))}</td>${isAbb()?`<td>${esc(abb(i))}</td>`:''}<td>${fmm(i.mm)}</td><td>${c?`<span class="sw" style="background:${c}"></span>`:''}${aard(i)==='geen'?'<b style="color:var(--bad)">geen</b>':esc(aard(i))}</td>${f3?`<td>${phases(i.id).join('+')||'–'}</td>`:''}</tr>`}).join(''):`<tr><td colspan="${(f3?6:5)+(isAbb()?1:0)}">Nog geen groepen.</td></tr>`}</tbody></table>`;
+  window.__txt=[`Groepenverklaring ${S.klant||''} (${f3?'3×':'1×'}${S.hz} A)`,...gr.map(i=>`${i._nr}. ${i.l||'-'} | ${kort(i)}${isAbb()?' ('+abb(i)+')':''} | ${fmm(i.mm)} mm² | ${aard(i)}${f3?' | '+phases(i.id).join('+'):''}`)].join('\n');
+  /* panelen */
+  const it=!wiring&&item(sel);$('edit').hidden=!it;
+  if(it){const t=T[it.t];$('eTitle').textContent=it._nr?`Groep ${it._nr}`:cap(naam(it.id));$('eLab').value=it.l||'';$('eType').value=it.t;
+    $('eMmL').hidden=!t.In;$('eMm').value=it.mm;const gk=t.kind==='grp'||t.kind==='ala';
+    $('eKarL').hidden=!gk;$('eTypL').hidden=t.kind!=='als';$('eIdnL').hidden=t.kind!=='als';$('eInL').hidden=!(gk||t.kind==='als'||t.kind==='hs');
+    const ins=gk?INS:t.kind==='als'?ALSIN:HSIN;$('eIn').innerHTML=ins.map(a=>`<option value="${a}">${a} A</option>`).join('');
+    if(gk)$('eKar').value=it.kar;if(t.kind==='als'){$('eTyp').value=it.typ;$('eIdn').value=it.idn}if(!$('eInL').hidden)$('eIn').value=inOf(it);
+    $('eAbb').textContent=isAbb()?`ABB-type: ${abb(it)}`:'';$('eIz').textContent=t.In?`Kabel ${fmm(it.mm)} mm² kan ${iz(it.mm,t.p===3?3:2)} A aan, automaat ${inOf(it)} A: ${iz(it.mm,t.p===3?3:2)>=inOf(it)?'in orde.':'te dun.'}`:''}
+  drawWpan();save();
+  requestAnimationFrame(drawWires)}
+
+function pt(id,end){const k=$('kast'),el=k.querySelector(`[data-id="${id}"]`);if(!el)return null;const a=k.getBoundingClientRect(),b=el.getBoundingClientRect();
+  return{x:b.left-a.left+b.width/2,y:end==='out'?b.bottom-a.top-6:b.top-a.top+6}}
+function wcol(w){if(S.fase!=='3')return PHC.L1;const p=phases(w.t);return p.length===1?PHC[p[0]]:PHC.M}
+function drawWires(){const k=$('kast'),svg=$('wires');if(!svg)return;svg.setAttribute('width',k.scrollWidth);svg.setAttribute('height',k.scrollHeight);
+  svg.innerHTML=S.wires.map(w=>{const a=pt(w.f,'out'),b=pt(w.t,'in');if(!a||!b)return'';const c=wcol(w),d=Math.max(30,Math.abs(b.y-a.y)/2);
+    const path=`M${a.x},${a.y} C${a.x},${a.y+d} ${b.x},${b.y-d} ${b.x},${b.y}`;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    const lab=`${fmm(w.mm)}${S.fase==='3'&&phases(w.t).length?' '+phases(w.t).join(''):''}`;
+    return`<path d="${path}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/><path d="${path}" fill="none" stroke="${c}" stroke-width="${ty(w.t)?.p>1?4:3}" stroke-linecap="round"/><circle cx="${a.x}" cy="${a.y}" r="3.5" fill="${c}"/><circle cx="${b.x}" cy="${b.y}" r="3.5" fill="${c}"/>${wsel===w.t?`<text x="${mx}" y="${my}" text-anchor="middle" fill="${c}">${esc(lab)}</text>`:''}`}).join('')+'<path id="tmp" fill="none" stroke="#ff6a00" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>';
+  $('wleg').innerHTML=S.fase==='3'?`<span style="--c:${PHC.L1}">L1</span><span style="--c:${PHC.L2}">L2</span><span style="--c:${PHC.L3}">L3</span><span style="--c:${PHC.M}">meerdere fasen</span>`:`<span style="--c:${PHC.L1}">fase (L1)</span>`}
+
+function drawWpan(){const p=$('wpan');if(!wiring||!wsel||(wsel!=='net'&&!item(wsel))){p.hidden=true;return}p.hidden=false;
+  if(wsel==='net'){$('wTitle').textContent='kWh-meter';$('wBody').innerHTML=`<p class="note" style="margin:0">Sleep een draad van de kWh-meter naar de hoofdschakelaar.</p>`;return}
+  const w=feedW(wsel),t=ty(wsel);$('wTitle').textContent=cap(naam(wsel));
+  if(!w){$('wBody').innerHTML=`<p style="margin:0 0 8px;font-weight:700">Niet aangesloten.</p><p class="note" style="margin:0">Sleep een draad vanaf de voeding naar dit component, of tik eerst op de voeding en dan hierop.</p>`;return}
+  const nP=needsPh(w),opts=t.p===1?['L1','L2','L3']:['L1L2','L2L3','L1L3'];const n=poles(wsel);
+  $('wBody').innerHTML=`<p style="margin:0 0 8px;font-weight:700">Gevoed door ${esc(naam(w.f))}</p><div class="f2">${nP?`<label for="wPh">Fase<select id="wPh">${opts.map(o=>`<option value="${o}"${w.ph===o?' selected':''}>${o.replace(/(L\d)(L\d)/,'$1 + $2')}</option>`).join('')}</select></label>`:''}<label for="wMm">Draad<select id="wMm">${MM.map(m=>`<option value="${m}"${w.mm===m?' selected':''}>${fmm(m)} mm²</option>`).join('')}</select></label></div><p class="iz">${fmm(w.mm)} mm² kan ${iz(w.mm,n)} A aan, hoofdzekering ${S.hz} A: ${iz(w.mm,n)>=S.hz?'in orde.':'te dun.'}</p><div class="row" style="margin-top:8px"><button id="wLos" type="button" class="danger">Draad los</button><span class="sp"></span><button id="wKlaar" type="button" class="go">Klaar</button></div>`;
+  $('wPh')?.addEventListener('change',e=>{snap();feedW(wsel).ph=e.target.value;draw();toast('ok',`${cap(naam(wsel))} op ${e.target.value.replace(/(L\d)(L\d)/,'$1 + $2')}.`)});
+  $('wMm').addEventListener('change',e=>{snap();feedW(wsel).mm=+e.target.value;draw();const z=iz(+e.target.value,n);z<S.hz?toast('bad',`${fmm(+e.target.value)} mm² kan ${z} A aan. Bij een hoofdzekering van ${S.hz} A is minimaal ${fmm(minMm(S.hz,n))} mm² nodig (NEN 1010, 433.1).`):toast('ok','Draaddikte in orde.')});
+  $('wLos').addEventListener('click',()=>{snap();S.wires=S.wires.filter(x=>x.t!==wsel);draw();toast('warn',`${cap(naam(wsel))} is los.`)});
+  $('wKlaar').addEventListener('click',()=>{wsel=null;pend=null;draw()})}
+
+/* ---------- slepen ---------- */
+const ghost=$('ghost');let drag=null,wdrag=null,lastKey='',hovId=null;
+function autoscroll(d){if(!d.as)d.as=setInterval(()=>{const y=d.cy,h=innerHeight,v=y<90?-(90-y)/3:y>h-70?(y-(h-70))/3:0;if(v)scrollBy(0,v)},16)}
 function target(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;if(el.closest('#trash'))return{trash:true};
-  const track=el.closest('.track')||el.closest('.rail')?.querySelector('.track');if(!track)return null;
+  const track=el.closest('.track')||el.closest('.rij')?.querySelector('.track');if(!track)return null;
   const ri=+track.dataset.r,ms=[...track.querySelectorAll('.m')].filter(m=>!drag||m.dataset.id!==drag.src.id),bx=track.getBoundingClientRect();
   let ix=ms.length,px=ms.length?ms.at(-1).getBoundingClientRect().right-bx.left:0;
   for(let i=0;i<ms.length;i++){const b=ms[i].getBoundingClientRect();if(x<b.left+b.width/2){ix=i;px=b.left-bx.left;break}}
-  return{track,ri,ix,px};}
-function end(e){if(!drag||e.pointerId!==drag.pid)return;const d=drag;clearInterval(d.as);drag=null;document.body.classList.remove('dragging');ghost.hidden=true;document.querySelectorAll('.ins').forEach(x=>x.remove());$('trash').classList.remove('hot');
-  if(!d.moved){ if(d.src.id){sel=sel===d.src.id?null:d.src.id;draw();if(sel)$('edit').scrollIntoView({block:'nearest'})} else voegToe(d.src.t); return}
+  return{track,ri,ix,px}}
+function move(e){
+  if(wdrag&&e.pointerId===wdrag.pid){wdrag.cy=e.clientY;
+    if(!wdrag.moved){if(Math.hypot(e.clientX-wdrag.x0,e.clientY-wdrag.y0)<8)return;wdrag.moved=true;autoscroll(wdrag)}
+    e.preventDefault();const k=$('kast').getBoundingClientRect(),a=pt(wdrag.f,'out');
+    if(a)$('tmp')?.setAttribute('d',`M${a.x},${a.y} L${e.clientX-k.left},${e.clientY-k.top}`);
+    const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.m[data-id]'),h=el&&el.dataset.id!==wdrag.f?el.dataset.id:null;
+    if(h!==hovId){document.querySelectorAll('.tok,.tbad').forEach(x=>x.classList.remove('tok','tbad'));hovId=h;
+      if(h){const r=check(wdrag.f,h);el.classList.add(r.bad?'tbad':'tok');r.bad?toast('bad',r.bad,0):toast(r.warn.length?'warn':'ok',r.warn.join(' ')||`Mag: ${naam(wdrag.f)} → ${naam(h)}.`,0)}else toast('info','Sleep naar het component dat gevoed moet worden.',0)}
+    return}
+  if(!drag||e.pointerId!==drag.pid)return;drag.cy=e.clientY;
+  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;drag.moved=true;document.body.classList.add('dragging');autoscroll(drag);
+    ghost.hidden=false;ghost.style.setProperty('--u',U+'px');ghost.innerHTML=modHtml(drag.src.t)}
+  e.preventDefault();ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+  const tgt=target(e.clientX,e.clientY);const key=tgt?.trash?'trash':tgt?.track?tgt.ri+':'+tgt.ix:'';
+  document.querySelectorAll('.ins').forEach(x=>x.remove());$('trash').classList.toggle('hot',!!tgt?.trash);
+  let bad=false;if(tgt?.track){const r=placeIn(drag.src,tgt.ri,tgt.ix);bad=!!r.bad;
+    if(key!==lastKey){r.bad?toast('bad',r.bad,0):toast(r.warn.length?'warn':'ok',r.warn.join(' ')||'Mag hier.',0)}
+    const m=document.createElement('div');m.className='ins'+(bad?' bad':'');m.style.left=tgt.px+'px';tgt.track.appendChild(m)}
+  else if(key!==lastKey)toast('',null);
+  lastKey=key}
+function end(e){
+  if(wdrag&&e.pointerId===wdrag.pid){const d=wdrag;wdrag=null;clearInterval(d.as);hovId=null;document.querySelectorAll('.tok,.tbad').forEach(x=>x.classList.remove('tok','tbad'));$('tmp')?.setAttribute('d','');
+    if(d.moved){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.m[data-id]');const h=el?.dataset.id;
+      if(h&&h!==d.f){const r=wireIn(d.f,h);if(apply(r)){wsel=h;pend=null;draw()}}else toast('',null)}
+    else tapWire(d.f);return}
+  if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;clearInterval(d.as);lastKey='';document.body.classList.remove('dragging');ghost.hidden=true;document.querySelectorAll('.ins').forEach(x=>x.remove());$('trash').classList.remove('hot');
+  if(!d.moved){if(d.src.id){sel=sel===d.src.id?null:d.src.id;draw();if(sel)$('edit').scrollIntoView({block:'nearest',behavior:'smooth'})}else voegToe(d.src.t);return}
   const tgt=target(e.clientX,e.clientY);
-  if(tgt?.trash&&d.src.id){snap();const[ri,ix]=loc(d.src.id);S.rails[ri].items.splice(ix,1);if(sel===d.src.id)sel=null;draw();return}
-  if(!tgt?.track){return}
-  const r=S.rails[tgt.ri],t=T[d.src.t];let item;
-  if(d.src.id){const l=loc(d.src.id);const same=l[0]===tgt.ri;if(!same&&used(r)+t.te>r.te){msg(`Rail ${tgt.ri+1} heeft geen ruimte voor ${t.n}.`);return}
-    snap();item=S.rails[l[0]].items.splice(l[1],1)[0];}
-  else{if(used(r)+t.te>r.te){msg(`Rail ${tgt.ri+1} heeft geen ruimte voor ${t.n}.`);return}snap();item={id:uid(),t:d.src.t,l:''};sel=item.id}
-  r.items.splice(tgt.ix,0,item);draw();}
-function voegToe(t){const r=S.rails.find(r=>used(r)+T[t].te<=r.te);if(!r){msg('Geen ruimte meer. Voeg een rail toe.');return}snap();const it={id:uid(),t,l:''};r.items.push(it);sel=T[t].kind.startsWith('grp')||T[t].kind==='ala'?it.id:null;draw();}
-const msg=t=>{$('msg').textContent=t};
-$('pal').addEventListener('pointerdown',e=>{const p=e.target.closest('.pi');if(!p)return;e.currentTarget.setPointerCapture?.(e.pointerId);drag={src:{t:p.dataset.t},x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId}});
-$('kast').addEventListener('pointerdown',e=>{const m=e.target.closest('.m');if(!m)return;const it=findItem(m.dataset.id);if(!it)return;e.currentTarget.setPointerCapture?.(e.pointerId);drag={src:{id:it.id,t:it.t},x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId}});
-addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',()=>{if(drag){clearInterval(drag.as);drag=null;ghost.hidden=true;document.body.classList.remove('dragging')}});
+  if(tgt?.trash&&d.src.id){snap();const[ri,ix]=loc(d.src.id);S.rails[ri].items.splice(ix,1);if(sel===d.src.id)sel=null;draw();toast('ok','Verwijderd. Met Terug zet je hem terug.');return}
+  if(!tgt?.track){toast('',null);return}
+  const r=placeIn(d.src,tgt.ri,tgt.ix);if(apply(r)&&!d.src.id&&r.id&&T[d.src.t].In){sel=r.id;draw()}}
+function tapWire(id){
+  if(pend&&pend!==id){const f=pend;pend=null;const r=wireIn(f,id);if(apply(r)){wsel=id;draw()}else draw();return}
+  if(pend===id){pend=null;draw();toast('',null);return}
+  pend=id;wsel=id;draw();toast('info',`${cap(naam(id))} gekozen. Tik nu op wat hij moet voeden, of sleep een draad.`,6000)}
+function voegToe(t){let first=null;for(let ri=0;ri<S.rails.length;ri++){const r=placeIn({t},ri,S.rails[ri].items.length);if(!r.bad){if(apply(r)&&r.id&&T[t].In){sel=r.id;draw()}return}first??=r}
+  toast('bad',first?.bad||'Geen ruimte meer. Zet er een rij bij.')}
+$('pal').addEventListener('pointerdown',e=>{const p=e.target.closest('.pi');if(!p||e.button>0)return;e.currentTarget.setPointerCapture?.(e.pointerId);drag={src:{t:p.dataset.t},x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId,cy:e.clientY}});
+$('kast').addEventListener('pointerdown',e=>{const m=e.target.closest('.m[data-id]');if(!m||e.button>0)return;const id=m.dataset.id;e.currentTarget.setPointerCapture?.(e.pointerId);
+  if(wiring){wdrag={f:id,x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId,cy:e.clientY};return}
+  if(id==='net')return;const it=item(id);if(!it)return;drag={src:{id,t:it.t},x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId,cy:e.clientY}});
+addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',end);
+addEventListener('pointercancel',()=>{for(const d of[drag,wdrag])if(d)clearInterval(d.as);drag=wdrag=null;ghost.hidden=true;document.body.classList.remove('dragging');document.querySelectorAll('.ins').forEach(x=>x.remove());$('tmp')?.setAttribute('d','')});
 /* toetsenbord */
 $('pal').addEventListener('keydown',e=>{const p=e.target.closest('.pi');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();voegToe(p.dataset.t)}});
-$('kast').addEventListener('keydown',e=>{const m=e.target.closest('.m');if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=m.dataset.id;draw();$('eLab').focus()}});
+$('kast').addEventListener('keydown',e=>{const m=e.target.closest('.m[data-id]');if(!m||!(e.key==='Enter'||e.key===' '))return;e.preventDefault();if(wiring)tapWire(m.dataset.id);else if(m.dataset.id!=='net'){sel=m.dataset.id;draw();$('eLab').focus()}});
 $('kast').addEventListener('click',e=>{const a=e.target.closest('[data-delrail]');if(a){e.preventDefault();snap();S.rails.splice(+a.dataset.delrail,1);draw()}});
-/* bewerken */
-$('eLab').addEventListener('input',e=>{const it=findItem(sel);if(it){it.l=e.target.value;const a=analyse();$('chk').innerHTML=controles(a).map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');save();clearTimeout(window.__d);window.__d=setTimeout(()=>{const f=document.activeElement===$('eLab');draw();if(f)$('eLab').focus()},500)}});
-$('eType').addEventListener('change',e=>{const it=findItem(sel);if(!it)return;const[ri]=loc(sel),r=S.rails[ri],extra=T[e.target.value].te-T[it.t].te;if(used(r)+extra>r.te){msg('Past niet op deze rail.');e.target.value=it.t;return}snap();it.t=e.target.value;draw()});
-const schuif=dir=>{const l=loc(sel);if(!l)return;const[ri,ix]=l,it=S.rails[ri].items;const j=ix+dir;if(j<0||j>=it.length)return;snap();[it[ix],it[j]]=[it[j],it[ix]];draw()};
+
+/* ---------- modus ---------- */
+function setMode(w){wiring=w;pend=null;wsel=null;sel=null;document.body.classList.toggle('wiring',w);$('mPlace').setAttribute('aria-pressed',!w);$('mWire').setAttribute('aria-pressed',w);
+  $('modeNote').textContent=w?'Sleep een draad van de voeding naar het component, of tik op de voeding en dan op het component. Tik op een component om fase en draaddikte te kiezen.':'Sleep componenten op hun plek. Tik op een automaat om hem te benoemen.';
+  draw();if(w)toast('info','Bedraden staat aan. Elke draad wordt meteen gecontroleerd.')}
+$('mPlace').addEventListener('click',()=>setMode(false));$('mWire').addEventListener('click',()=>setMode(true));
+
+/* ---------- bewerken ---------- */
+$('eLab').addEventListener('input',e=>{const it=item(sel);if(!it)return;it.l=e.target.value;save();clearTimeout(window.__d);window.__d=setTimeout(()=>{const f=document.activeElement===$('eLab');draw();if(f)$('eLab').focus()},500)});
+$('eType').addEventListener('change',e=>{const id=sel,nt=e.target.value;const r=sim(()=>{const it=item(id),l=loc(id),rail=S.rails[l[0]];const ext=T[nt].te-T[it.t].te;
+    if(used(rail)+ext>rail.te)return{bad:`Past niet: ${T[nt].n} is ${T[nt].te} modules breed en rij ${l[0]+1} is vol.`};it.t=nt;if(T[nt].In&&!it.mm)it.mm=2.5;if(T[nt].In)it.In=T[nt].In;initProps(it);number();
+    const pb=placeBad(T[nt],id);if(pb)return{bad:pb};const fw=feedW(id);if(fw){const c=check(fw.f,id);if(c.bad)return c}
+    for(const k of kidsW(id)){const c=check(id,k.t);if(c.bad)return c}normalize();return{ok:`Gewijzigd in ${T[nt].n}.`}});
+  if(!apply(r))$('eType').value=item(id).t});
+$('eMm').addEventListener('change',e=>{const it=item(sel);if(!it)return;snap();it.mm=+e.target.value;draw();const t=T[it.t],z=iz(it.mm,t.p===3?3:2);z<inOf(it)?toast('bad',`${fmm(it.mm)} mm² kan ${z} A aan, de automaat is ${inOf(it)} A. Kies een dikkere kabel (NEN 1010, 433.1).`):toast('ok','Kabel past bij de automaat.')});
+$('eKar').innerHTML=KAR.map(k=>`<option value="${k}">${k}-karakteristiek</option>`).join('');
+function setProp(key,val){const id=sel;const r=sim(()=>{const it=item(id);it[key]=val;number();const fw=feedW(id);if(fw){const c=check(fw.f,id);if(c.bad)return c}
+    for(const k of kidsW(id)){const c=check(id,k.t);if(c.bad)return c}const t=T[it.t];
+    if(t.In&&iz(it.mm,t.p===3?3:2)<inOf(it))return{warn:[`De kabel van ${fmm(it.mm)} mm² is te dun voor ${inOf(it)} A. Kies een dikkere kabel (NEN 1010, 433.1).`]};
+    return{ok:isAbb()?`Nu: ABB ${abb(it)}.`:'Gewijzigd.'}});if(!apply(r))draw()}
+$('eKar').addEventListener('change',e=>setProp('kar',e.target.value));
+$('eIn').addEventListener('change',e=>setProp('In',+e.target.value));
+$('eTyp').addEventListener('change',e=>setProp('typ',e.target.value));
+$('eIdn').addEventListener('change',e=>setProp('idn',+e.target.value));
+$('mkMerk').addEventListener('change',e=>{snap();S.merk=e.target.value;$('mkSerieL').hidden=S.merk!=='abb';fillPal();draw();toast('ok',S.merk==='abb'?'Componenten als ABB System pro M. Typenummers staan in de groepenverklaring.':'Algemene componenten.')});
+$('mkSerie').addEventListener('change',e=>{snap();S.serie=e.target.value;fillPal();draw()});
+$('bal').addEventListener('click',()=>{snap();balance();draw();const L=load();toast('ok',`Fasen verdeeld: L1 ${L.L1}, L2 ${L.L2}, L3 ${L.L3} groepen.`)});
+const schuif=dir=>{const l=loc(sel);if(!l)return;const[ri,ix]=l,j=ix+dir;if(j<0||j>=S.rails[ri].items.length)return;apply(placeIn({id:sel,t:item(sel).t},ri,j),'Verschoven.')};
 $('eLeft').addEventListener('click',()=>schuif(-1));$('eRight').addEventListener('click',()=>schuif(1));
-$('eDel').addEventListener('click',()=>{const l=loc(sel);if(!l)return;snap();S.rails[l[0]].items.splice(l[1],1);sel=null;draw()});
+$('eDel').addEventListener('click',()=>{const l=loc(sel);if(!l)return;snap();S.rails[l[0]].items.splice(l[1],1);sel=null;draw();toast('ok','Verwijderd. Met Terug zet je hem terug.')});
 $('eKlaar').addEventListener('click',()=>{sel=null;draw()});
-$('addRail').addEventListener('click',()=>{snap();S.rails.push({te:+$('railTe').value,items:[]});draw()});
-$('undo').addEventListener('click',()=>{const h=hist.pop();if(h){S=JSON.parse(h);sel=null;draw();msg('Ongedaan gemaakt.')}else msg('Niets om ongedaan te maken.')});
-$('nieuw').addEventListener('click',()=>{snap();S={klant:'',fase:'1',rails:[{te:18,items:[]},{te:18,items:[]}]};$('mkKlant').value='';$('mkFase').value='1';sel=null;draw();msg('Lege kast. Ongedaan maken kan nog.')});
-$('mkKlant').value=S.klant||'';$('mkFase').value=S.fase||'1';
+$('addRail').addEventListener('click',()=>{snap();S.rails.push({te:Math.max(...S.rails.map(r=>r.te),12),items:[]});draw();toast('ok',`Rij ${S.rails.length} toegevoegd voor uitbreiding.`)});
+$('undo').addEventListener('click',()=>{const h=hist.pop();if(h){S=JSON.parse(h);sel=null;pend=null;fillHz();$('mkFase').value=S.fase;draw();toast('ok','Teruggezet.')}else toast('warn','Niets om terug te zetten.')});
+$('nieuw').addEventListener('click',()=>{snap();const[n,te]=KAST[+$('mkKast').value];S={v:2,klant:'',fase:S.fase,hz:S.hz,merk:S.merk,serie:S.serie,rails:Array.from({length:n},()=>({te,items:[]})),wires:[]};$('mkKlant').value='';sel=null;draw();toast('ok','Lege kast. Begin met de hoofdschakelaar. Met Terug krijg je de vorige terug.')});
+$('mkKast').addEventListener('change',()=>{const[n,te]=KAST[+$('mkKast').value];const r=sim(()=>{if(S.rails.some((r,i)=>i>=n&&r.items.length))return{bad:`Kan niet naar ${n} rijen: rij ${n+1} of verder is niet leeg.`};
+    for(const r of S.rails)if(used(r)>te)return{bad:`Kan niet naar ${te} modules per rij: een rij gebruikt er meer.`};
+    S.rails=S.rails.slice(0,n);S.rails.forEach(r=>r.te=te);while(S.rails.length<n)S.rails.push({te,items:[]});return{ok:`Kast is nu ${n} rijen × ${te} modules.`}});apply(r)});
 $('mkKlant').addEventListener('input',e=>{S.klant=e.target.value;draw()});
-$('mkFase').addEventListener('change',e=>{S.fase=e.target.value;draw()});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);msg('Gekopieerd. Plak het in je werkbon.')}catch{msg('Kopiëren lukt niet. Maak een screenshot.')}});
+$('mkHz').addEventListener('change',e=>{snap();S.hz=+e.target.value;draw()});
+$('mkFase').addEventListener('change',e=>{snap();S.fase=e.target.value;if(!HZ[S.fase].includes(S.hz))S.hz=S.fase==='3'?25:35;fillHz();
+  const sw={hs2:'hs4',hs4:'hs2',ovs2:'ovs4',ovs4:'ovs2',als4:S.fase==='1'?'als2':'als4'},msgs=[];
+  S.rails.forEach(r=>r.items.forEach(it=>{const nt=sw[it.t];if(!nt||nt===it.t||(T[it.t].p===3)===(S.fase==='3'))return;if(used(r)-T[it.t].te+T[nt].te<=r.te){msgs.push(`${T[it.t].n} → ${T[nt].n}`);it.t=nt}}));
+  S.wires.forEach(w=>w.ph=null);if(S.fase==='3')balance();draw();const nb=controles().list.filter(x=>x[0]==='bad').length;
+  toast(nb?'warn':'ok',`Aansluiting is nu ${S.fase}-fase.${msgs.length?' Omgezet: '+msgs.join(', ')+'.':''}${nb?` ${nb} punt${nb>1?'en':''} past niet meer: zie Controle.`:''}`,8000)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);$('msg').textContent='Gekopieerd. Plak het in je werkbon.'}catch{$('msg').textContent='Kopiëren lukt niet. Maak een screenshot.'}});
+addEventListener('resize',()=>{clearTimeout(window.__r);window.__r=setTimeout(draw,150)});
+
+/* ---------- start ---------- */
+function voorbeeld(){S={v:2,klant:'',fase:'3',hz:25,merk:'alg',serie:'S200',rails:[
+  {te:18,items:[mk('hs4'),mk('ovs4'),mk('als4'),mk('b16','Verlichting'),mk('b16','Wcd woonkamer'),mk('kook','Inductie'),mk('b16','Wcd keuken')]},
+  {te:18,items:[mk('als2'),mk('b16','Verlichting boven'),mk('b16','Wcd boven'),mk('b16','Wasmachine'),mk('b16','Droger'),mk('als2'),mk('b16','Vaatwasser'),mk('b16','Cv-ketel')]},
+  {te:18,items:[]}],wires:[]};autowire();balance()}
+if(!S||!Array.isArray(S.rails))voorbeeld();
+else if(!S.wires){S.v=2;S.fase=S.fase||'1';S.hz=S.fase==='3'?25:35;S.wires=[];S.rails.forEach(r=>r.items.forEach(i=>{if(i.t==='ovs')i.t=S.fase==='3'?'ovs4':'ovs2';if(!T[i.t])i.t='b16';if(T[i.t].In&&!i.mm)i.mm=2.5}));autowire()}
+all().forEach(initProps);S.merk=S.merk||'alg';S.serie=S.serie||'S200';
+$('mkKlant').value=S.klant||'';$('mkFase').value=S.fase;fillHz();$('mkMerk').value=S.merk;$('mkSerie').value=S.serie;$('mkSerieL').hidden=S.merk!=='abb';fillPal();
+{const n=S.rails.length,te=S.rails[0]?.te||18;const i=KAST.findIndex(([a,b])=>a===n&&b===te);$('mkKast').value=i>=0?i:3}
 draw();
 }
 </script>
