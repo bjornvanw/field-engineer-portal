@@ -303,7 +303,7 @@ const defMm=t=>[10,16,25].find(m=>iz(m,poles(t))>=S.hz)||25;
 const nK=()=>Math.max(1,...S.rails.map(r=>r.k+1)),nR=()=>Math.max(1,...S.rails.map(r=>r.r+1));
 function sortRails(){S.rails.sort((a,b)=>a.r-b.r||a.k-b.k)}
 const railName=r=>nK()>1?`Kast ${r.k+1}, rij ${r.r+1}`:`Rij ${r.r+1}`;
-/* kamrails: zelf geplaatst over de bovenste schroeven van één rij */
+/* kamrails: zelf geplaatst over de onderste schroeven van één rij */
 let KR={},KF=new Set();
 function kamSpan(k){for(const r of S.rails){const a=r.items.findIndex(i=>i.id===k.a),b=r.items.findIndex(i=>i.id===k.b);if(a>=0&&b>=0)return{rail:r,items:r.items.slice(Math.min(a,b),Math.max(a,b)+1)};if(a>=0||b>=0)return null}return null}
 function kamInfo(k){number();const sp=kamSpan(k);if(!sp)return{bad:'Op deze automaat ligt een kamrail die dan niet meer op één rij ligt. Haal de kamrail eerst weg (modus Kamrail, tik erop).'};const it=sp.items;
@@ -488,8 +488,8 @@ function draw(){normalize();number();
 
 /* ---------- echte bedrading ---------- */
 const hasN=id=>id==='net'||['hs','als','ovs','ala'].includes(ty(id)?.kind);
-/* automaten: voeding boven, groep onder. Aardlek: voeding onder, uitgang boven naar de kamrail */
-const inBottom=id=>ty(id)?.kind==='als';
+/* gangbaar volgens NEN 1010 en fabrikant: aardlek boven gevoed, uitgang onder op de kamrail; automaten onder gevoed via de kamrail, groepskabel boven eruit */
+const inBottom=id=>['grp','ala'].includes(ty(id)?.kind);
 function poleCols(id){if(id==='net')return S.fase==='3'?{L1:[0,.5],L2:[1,.5],L3:[2,.5],N:[3,.5]}:{L:[0,.5],N:[1,.5]};
   const t=ty(id);if(t.kind==='grp'){if(t.p===1)return{L:[0,.5]};if(t.p===2)return{A:[0,.5],B:[1,.5]};return{L1:[0,.5],L2:[1,.5],L3:[2,.5]}}
   if(t.kind==='ala'&&t.te===1)return{L:[0,.28],N:[0,.74]};if(t.p===3)return{L1:[0,.5],L2:[1,.5],L3:[2,.5],N:[3,.5]};return{L:[0,.5],N:[1,.5]}}
@@ -504,13 +504,13 @@ function screw(id,key,side){const el=GEO.k.querySelector(`[data-id="${id}"]`);if
   const row=id==='net'?-1:S.rails.find(r=>r.items.some(i=>i.id===id))?.r;
   return side==='top'?{x,y:b.t+10,e:b.t-7,g:row-1,row,side}:{x,y:b.b-10,e:b.b+7,g:row,row,side}}
 const inSide=id=>inBottom(id)?'bot':'top';
-const outSide=id=>id==='net'?'bot':(ty(id)?.kind==='als'?'top':'bot');
+const outSide=id=>id==='net'?'bot':(['grp','ala'].includes(ty(id)?.kind)?'top':'bot');
 /* alle aders: voeding -> component, per pool; max 2 per schroef, daarna doorlussen */
 function physical(){const runs=kamRuns();const order={};all().forEach((i,n)=>order[i.id]=n);const cond=[];
   S.wires.forEach(w=>{const viaKam=KR[w.t]===w.f;let tph=phases(w.t);if(!tph.length)tph=['L1'];
     if(!viaKam)tph.forEach((ph,ix)=>cond.push({w,f:w.f,t:w.t,sk:pkey(w.f,ph),dk:pkey(w.t,ph,ix),ph,n:false}));if(hasN(w.t)&&hasN(w.f))cond.push({w,f:w.f,t:w.t,sk:'N',dk:'N',ph:'N',n:true})});
   const occ={},sk=(id,key,side)=>id+'|'+key+'|'+side;
-  runs.forEach(r=>r.items.forEach(i=>Object.keys(poleCols(i.id)).forEach(k=>{if(k!=='N')occ[sk(i.id,k,'top')]=1})));
+  runs.forEach(r=>r.items.forEach(i=>Object.keys(poleCols(i.id)).forEach(k=>{if(k!=='N')occ[sk(i.id,k,'bot')]=1})));
   const groups={};cond.forEach(c=>{const g=c.f+'|'+c.sk;(groups[g]=groups[g]||[]).push(c)});
   Object.values(groups).forEach(list=>{list.sort((a,b)=>(order[a.t]??0)-(order[b.t]??0));
     list.forEach((c,i)=>{const din=sk(c.t,c.dk,inSide(c.t));const own=sk(c.f,c.sk,outSide(c.f));
@@ -542,7 +542,7 @@ function drawWires(){const wb=$('wb'),wt=$('wt');if(!wb)return;const k=$('kast')
     l.forEach(([c,w])=>{const x=s.x+(c['d'+w]||0);front+=`<line x1="${x}" y1="${s.e}" x2="${x}" y2="${s.y+dir*9}" stroke="${col(c)}" stroke-width="2.6"/><line x1="${x-.5}" y1="${s.e}" x2="${x-.5}" y2="${s.y+dir*9}" stroke="rgba(255,255,255,.22)" stroke-width=".7"/>`});
     const fw=twin?7.4:4.8,y1=s.y+dir*4,y2=s.y+dir*10;front+=`<rect x="${s.x-fw/2}" y="${Math.min(y1,y2)}" width="${fw}" height="6" rx="1.2" fill="url(#gFer)" stroke="#a88a00" stroke-width=".6"/><rect x="${s.x-1.4}" y="${Math.min(s.y,y1)}" width="2.8" height="4" fill="url(#gTin)"/>`});
   /* kamrails */
-  const kamSvg=(items,f3,bad)=>{const tops=items.flatMap(i=>Object.keys(poleCols(i.id)).filter(k=>k!=='N').map(k=>screw(i.id,k,'top'))).filter(Boolean);if(tops.length<2)return'';
+  const kamSvg=(items,f3,bad)=>{const tops=items.flatMap(i=>Object.keys(poleCols(i.id)).filter(k=>k!=='N').map(k=>screw(i.id,k,'bot'))).filter(Boolean);if(tops.length<2)return'';
     const y=tops[0].y,x1=Math.min(...tops.map(t=>t.x))-5,x2=Math.max(...tops.map(t=>t.x))+5;let h=`<rect x="${x1}" y="${y-6}" width="${x2-x1}" height="12" rx="2.5" fill="url(#gKam)" stroke="${bad?'#c62828':'#4d5257'}" stroke-width="${bad?2:.8}"/>`;
     tops.forEach(t=>{h+=`<rect x="${t.x-2.3}" y="${y-3.5}" width="4.6" height="7" rx=".8" fill="url(#gCu)"/>`});
     h+=`<rect x="${x1+2}" y="${y-5}" width="${x2-x1-4}" height="1.4" fill="rgba(255,255,255,.35)"/>`;
@@ -637,7 +637,7 @@ $('addL').addEventListener('click',()=>addKast('L'));$('addR').addEventListener(
 let kamMode=false;
 function setMode(m){wiring=m==='wire';kamMode=m==='kam';pend=null;wsel=null;sel=null;document.body.classList.toggle('wiring',wiring);document.body.classList.toggle('kamming',kamMode);
   $('mPlace').setAttribute('aria-pressed',m==='place');$('mWire').setAttribute('aria-pressed',wiring);$('mKam').setAttribute('aria-pressed',kamMode);$('kamBar').hidden=!kamMode;
-  $('modeNote').textContent=wiring?'Sleep een draad van de voeding naar het component, of tik op de voeding en dan op het component. Tik op een component om fase en draaddikte te kiezen.':kamMode?'Sleep over de bovenkant van de automaten, van de eerste tot de laatste, om een kamrail te leggen. Tik op een kamrail om hem weg te halen.':'Sleep componenten op hun plek. Tik op een automaat om hem te benoemen.';
+  $('modeNote').textContent=wiring?'Sleep een draad van de voeding naar het component, of tik op de voeding en dan op het component. Tik op een component om fase en draaddikte te kiezen.':kamMode?'Sleep over de onderkant van de automaten, van de eerste tot de laatste, om een kamrail te leggen. Tik op een kamrail om hem weg te halen.':'Sleep componenten op hun plek. Tik op een automaat om hem te benoemen.';
   if(kamMode&&!$('kType').dataset.set){$('kType').value='1';$('kType').dataset.set=1}
   draw();if(wiring)toast('info','Bedraden staat aan. Elke draad wordt meteen gecontroleerd.');if(kamMode)toast('info','Kamrail: sleep over de automaten die op de kamrail moeten. Elke kamrail wordt meteen gecontroleerd.')}
 function kamIn(a,b,p){return sim(()=>{const k={id:uid(),a,b,p};S.kams=S.kams||[];const sp=kamSpan(k);if(!sp)return{bad:'Een kamrail ligt altijd op één rij.'};
