@@ -363,5 +363,23 @@ new MutationObserver(()=>{const t=ph.textContent;if(t===last)return;last=t;
   else if(/mislukt|laadt niet/.test(t))los();}).observe(ph,{childList:true,characterData:true,subtree:true});
 }
 </script>
+<script>
+{
+/* Wifi-advies van Mo onder het meetrapport, op basis van de laatste meting */
+const $=id=>document.getElementById(id),box=document.createElement('div');box.id='advies';box.style.marginTop='8px';
+document.querySelector('#rap .body').appendChild(box);
+const gem=(r,f)=>{const v=r.map(x=>x[f]).filter(x=>typeof x==='number'&&!isNaN(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN};
+function advies(){let S={};try{S=JSON.parse(localStorage.getItem('fe-portal-site-v1'))||{}}catch{}
+  const runs=S.runs||[],abo=parseFloat(S.abo),b5=runs.filter(r=>r.b==='5 GHz'),b24=runs.filter(r=>r.b==='2,4 GHz'),tips=[];
+  const d5=gem(b5,'d'),d24=gem(b24,'d'),p=gem(runs,'p'),j=gem(runs,'j');
+  if(!isNaN(d5)&&!isNaN(d24)&&d24>d5*0.9)tips.push('2,4 GHz is bijna even snel als 5 GHz: zat je telefoon bij de eerste meting wel echt op 5 GHz? Bij één netwerknaam voor beide banden kiest de router zelf.');
+  if(!isNaN(d5)&&abo&&d5<abo*0.5)tips.push('5 GHz haalt minder dan de helft van het abonnement. Meet bekabeld op het modem: is dat wel goed, dan zit het in de wifi (afstand, muren, kanaal). Zet het 5 GHz-kanaal vast op 36-48 en kijk of er een mesh-punt bij moet.');
+  if(!isNaN(d24)&&d24<20)tips.push('2,4 GHz onder 20 Mbit/s: waarschijnlijk drukke kanalen. Zet 2,4 GHz vast op kanaal 1, 6 of 11 met 20 MHz breedte.');
+  if(!isNaN(p)&&p>30)tips.push(`Ping gemiddeld ${Math.round(p)} ms: hoog voor glasvezel of kabel. Check of er iemand zwaar aan het downloaden is, en meet bekabeld.`);
+  if(!isNaN(j)&&j>15)tips.push('Veel jitter: storend voor bellen en videogesprekken. Vaak wifi-storing of een overvolle verbinding.');
+  box.innerHTML=tips.length?'<h3>Advies van Mo</h3><ul style="margin:0;padding-left:18px;font-size:14px">'+tips.map(t=>'<li>'+t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</li>').join('')+'</ul>':'';}
+new MutationObserver(advies).observe($('rRows'),{childList:true});advies();
+}
+</script>
 </body>
 </html>
