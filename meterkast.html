@@ -165,6 +165,10 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
         <label for="mkKast">Kast, 12 modules<select id="mkKast"></select></label>
       </div>
       <div class="row" style="margin-top:10px"><button id="addL" type="button">+ Kast links</button><button id="addR" type="button">+ Kast rechts</button><button id="nieuw" type="button" class="ghost">Nieuwe kast</button></div>
+      <div class="f2" style="margin-top:12px">
+        <label class="full" for="mkLijst">Opgeslagen kasten (alleen op deze telefoon)<select id="mkLijst"></select></label>
+      </div>
+      <div class="row" style="margin-top:8px"><button id="mkSave" type="button">Opslaan</button><button id="mkOpen" type="button">Openen</button><button id="mkDel" type="button" class="ghost danger">Verwijderen</button></div>
     </section>
     <section class="card" id="palCard">
       <h2>Componenten</h2>
@@ -546,7 +550,7 @@ function drawWires(){const wb=$('wb'),wt=$('wt');if(!wb)return;const k=$('kast')
     const y=tops[0].y,x1=Math.min(...tops.map(t=>t.x))-5,x2=Math.max(...tops.map(t=>t.x))+5;let h=`<rect x="${x1}" y="${y-6}" width="${x2-x1}" height="12" rx="2.5" fill="url(#gKam)" stroke="${bad?'#c62828':'#4d5257'}" stroke-width="${bad?2:.8}"/>`;
     tops.forEach(t=>{h+=`<rect x="${t.x-2.3}" y="${y-3.5}" width="4.6" height="7" rx=".8" fill="url(#gCu)"/>`});
     h+=`<rect x="${x1+2}" y="${y-5}" width="${x2-x1-4}" height="1.4" fill="rgba(255,255,255,.35)"/>`;
-    if(f3)h+=`<text x="${x2-6}" y="${y+2.6}" text-anchor="end" fill="#fff" style="font:800 7px Manrope,sans-serif;stroke:none">3F</text>`;return h};
+    if(f3)h+=`<text x="${x2-6}" y="${y+2.6}" text-anchor="end" fill="#fff" style="font:800 6.5px Manrope,sans-serif;stroke:none;paint-order:normal">3F</text>`;return h};
   kamRuns().forEach(r=>{front+=kamSvg(r.items,r.f3,false)});
   (S.kams||[]).forEach(k=>{if(!kamInfo(k).bad)return;const sp=kamSpan(k);if(sp)front+=kamSvg(sp.items,k.p===3,true)});
   window.__kamSvg=kamSvg;
@@ -687,6 +691,17 @@ $('mkFase').addEventListener('change',e=>{snap();S.fase=e.target.value;if(!HZ[S.
   S.rails.forEach(r=>r.items.forEach(it=>{const nt=sw[it.t];if(!nt||nt===it.t||(T[it.t].p===3)===(S.fase==='3'))return;if(used(r)-T[it.t].te+T[nt].te<=r.te){msgs.push(`${T[it.t].n} → ${T[nt].n}`);it.t=nt}}));
   S.wires.forEach(w=>w.ph=null);if(S.fase==='3')balance();draw();const nb=controles().list.filter(x=>x[0]==='bad').length;
   toast(nb?'warn':'ok',`Aansluiting is nu ${S.fase}-fase.${msgs.length?' Omgezet: '+msgs.join(', ')+'.':''}${nb?` ${nb} punt${nb>1?'en':''} past niet meer: zie Controle.`:''}`,8000)});
+/* meerdere kasten bewaren, per klant of adres, alleen lokaal op het toestel */
+const LKEY='fe-meterkast-lijst-v1';
+const lijst=()=>{try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch{return{}}};
+function fillLijst(sel){const L=lijst(),n=Object.keys(L).sort((a,b)=>(L[b].t||0)-(L[a].t||0));$('mkLijst').innerHTML=n.length?n.map(k=>`<option value="${esc(k)}">${esc(k)} · ${new Date(L[k].t).toLocaleDateString('nl-NL')}</option>`).join(''):'<option value="">Nog niets opgeslagen</option>';if(sel)$('mkLijst').value=sel}
+$('mkSave').addEventListener('click',()=>{const naam=(S.klant||'').trim();if(!naam){toast('warn','Vul eerst Klant of adres in, dan sla ik de kast onder die naam op.');$('mkKlant').focus();return}
+  const L=lijst();const nieuw=!L[naam];L[naam]={t:Date.now(),s:JSON.parse(JSON.stringify(S))};try{localStorage.setItem(LKEY,JSON.stringify(L))}catch{toast('bad','Opslaan lukt niet: de opslag van de telefoon is vol.');return}
+  fillLijst(naam);toast('ok',`${nieuw?'Opgeslagen':'Bijgewerkt'}: ${naam}.`)});
+$('mkOpen').addEventListener('click',()=>{const k=$('mkLijst').value,L=lijst();if(!k||!L[k])return toast('warn','Kies eerst een opgeslagen kast.');snap();S=JSON.parse(JSON.stringify(L[k].s));sel=null;pend=null;
+  $('mkKlant').value=S.klant||'';$('mkFase').value=S.fase;fillHz();$('mkMerk').value=S.merk||'alg';$('mkSerie').value=S.serie||'S200';$('mkSerieL').hidden=S.merk!=='abb';$('mkKast').value=nR();fillPal();draw();toast('ok',`Geopend: ${k}. Met Terug ga je naar de vorige kast.`)});
+$('mkDel').addEventListener('click',()=>{const k=$('mkLijst').value,L=lijst();if(!k||!L[k])return;delete L[k];localStorage.setItem(LKEY,JSON.stringify(L));fillLijst();toast('ok',`${k} verwijderd van deze telefoon.`)});
+fillLijst();
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);$('msg').textContent='Gekopieerd. Plak het in je werkbon.'}catch{$('msg').textContent='Kopiëren lukt niet. Maak een screenshot.'}});
 addEventListener('resize',()=>{clearTimeout(window.__r);window.__r=setTimeout(draw,150)});
 
