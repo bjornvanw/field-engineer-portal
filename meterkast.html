@@ -135,6 +135,11 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
 #toast.bad{border-left-color:#ff5a5a}#toast.warn{border-left-color:#ffb020}#toast.info{border-left-color:var(--acc)}
 #toast b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;color:#c4ccd3}
 @media (prefers-reduced-motion:no-preference){#toast{transition:opacity .15s}}
+@media print{@page{size:A4 portrait;margin:12mm}
+  body{background:#fff}header,.bar,#setCard,#palCard,#chkCard,#edit,#wpan,#toast,#trash,.addk,.wleg,#modeNote,#verCard .row,#msg,.kastcard>h2,#verCard>h2{display:none!important}
+  main{display:block;padding:0}.col{display:block}.card{border:0;padding:0;margin:0 0 8mm}#kwrap{overflow:visible}
+  .kastcard{break-inside:avoid}#verkl{break-inside:avoid;border:1.5px solid #000}#verkl .top{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .m,.enc,.track,.strip,#wb,#wt{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -219,7 +224,7 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
     <section class="card" id="verCard">
       <h2>Groepenverklaring</h2>
       <div id="verkl"></div>
-      <div class="row" style="margin-top:8px"><button id="copy" type="button">Kopieer als tekst</button></div>
+      <div class="row" style="margin-top:8px"><button id="copy" type="button">Kopieer als tekst</button><button id="print" type="button">Afdrukken of PDF</button></div>
       <p class="note" id="msg" role="status">Screenshot: zijknop en volume-omhoog tegelijk.</p>
     </section>
   </div>
@@ -702,6 +707,8 @@ $('mkOpen').addEventListener('click',()=>{const k=$('mkLijst').value,L=lijst();i
   $('mkKlant').value=S.klant||'';$('mkFase').value=S.fase;fillHz();$('mkMerk').value=S.merk||'alg';$('mkSerie').value=S.serie||'S200';$('mkSerieL').hidden=S.merk!=='abb';$('mkKast').value=nR();fillPal();draw();toast('ok',`Geopend: ${k}. Met Terug ga je naar de vorige kast.`)});
 $('mkDel').addEventListener('click',()=>{const k=$('mkLijst').value,L=lijst();if(!k||!L[k])return;delete L[k];localStorage.setItem(LKEY,JSON.stringify(L));fillLijst();toast('ok',`${k} verwijderd van deze telefoon.`)});
 fillLijst();
+$('print').addEventListener('click',()=>{sel=null;wsel=null;pend=null;draw();setTimeout(()=>print(),150)});
+addEventListener('beforeprint',()=>{draw();drawWires()});addEventListener('afterprint',()=>{draw()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);$('msg').textContent='Gekopieerd. Plak het in je werkbon.'}catch{$('msg').textContent='Kopiëren lukt niet. Maak een screenshot.'}});
 addEventListener('resize',()=>{clearTimeout(window.__r);window.__r=setTimeout(draw,150)});
 
