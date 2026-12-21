@@ -398,5 +398,9 @@ function uitleg(){const v=parseFloat(String($('kPoe').value).replace(',','.')),L
 ['kPoe','kLen','kMap'].forEach(i=>$(i).addEventListener('input',uitleg));$('kMap').addEventListener('change',uitleg);uitleg();
 }
 </script>
+<script>
+/* snelkoppeling naar de losse app Meterkast indelen (los script, render() en FIELDS niet aangeraakt) */
+(()=>{const nav=document.getElementById('nav');if(!nav||nav.querySelector('.mk-link'))return;const a=document.createElement('a');a.href='meterkast.html';a.className='mk-link';a.textContent='Meterkast ↗';a.title='Meterkast indelen (aparte app)';nav.appendChild(a)})();
+</script>
 </body>
 </html>
