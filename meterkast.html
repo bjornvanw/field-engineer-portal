@@ -171,6 +171,7 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
       </div>
       <div class="row" style="margin-top:10px"><button id="addL" type="button">+ Kast links</button><button id="addR" type="button">+ Kast rechts</button><button id="nieuw" type="button" class="ghost">Nieuwe kast</button></div>
       <div class="f2" style="margin-top:12px">
+        <label class="full" for="mkTpl">Snel beginnen met<select id="mkTpl"><option value="">Kies een standaardkast…</option><option value="w1">1-fase woning, 2 aardlekken, 9 groepen</option><option value="w3">3-fase woning met inductie</option><option value="w3lp">3-fase woning met inductie en laadpaal</option><option value="leeg">Lege kast</option></select></label>
         <label class="full" for="mkLijst">Opgeslagen kasten (alleen op deze telefoon)<select id="mkLijst"></select></label>
       </div>
       <div class="row" style="margin-top:8px"><button id="mkSave" type="button">Opslaan</button><button id="mkOpen" type="button">Openen</button><button id="mkDel" type="button" class="ghost danger">Verwijderen</button></div>
@@ -709,10 +710,21 @@ $('mkDel').addEventListener('click',()=>{const k=$('mkLijst').value,L=lijst();if
 fillLijst();
 $('print').addEventListener('click',()=>{sel=null;wsel=null;pend=null;draw();setTimeout(()=>print(),150)});
 addEventListener('beforeprint',()=>{draw();drawWires()});addEventListener('afterprint',()=>{draw()});
+$('mkTpl').addEventListener('change',e=>{const k=e.target.value;if(!k)return;snap();sjabloon(k);e.target.value='';
+  $('mkKlant').value=S.klant||'';$('mkFase').value=S.fase;fillHz();$('mkKast').value=nR();sel=null;pend=null;draw();
+  const nb=controles().list.filter(x=>x[0]==='bad').length;toast(nb?'warn':'ok',`Standaardkast geladen${nb?`, ${nb} punt(en) om na te kijken`:''}. Pas hem aan naar de situatie. Met Terug krijg je je vorige kast.`,7000)});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);$('msg').textContent='Gekopieerd. Plak het in je werkbon.'}catch{$('msg').textContent='Kopiëren lukt niet. Maak een screenshot.'}});
 addEventListener('resize',()=>{clearTimeout(window.__r);window.__r=setTimeout(draw,150)});
 
 /* ---------- start ---------- */
+function sjabloon(kind){const base={v:3,klant:S?.klant||'',merk:S?.merk||'alg',serie:S?.serie||'S200',kams:[],wires:[]};
+  if(kind==='w1')S={...base,fase:'1',hz:35,rails:[
+    {k:0,r:0,te:W,items:[mk('hs2'),mk('ovs2'),mk('ala16','Cv-ketel'),mk('ala16','Rookmelders')]},
+    {k:0,r:1,te:W,items:[mk('als2'),mk('b16','Verlichting'),mk('b16','Wcd woonkamer'),mk('b16','Wcd keuken'),mk('b16','Wasmachine'),mk('als2'),mk('b16','Verlichting boven'),mk('b16','Wcd boven'),mk('b16','Vaatwasser'),mk('b16','Droger')]},
+    {k:0,r:2,te:W,items:[]}]};
+  else if(kind==='leeg')S={...base,fase:S?.fase||'1',hz:S?.hz||35,rails:[0,1,2].map(r=>({k:0,r,te:W,items:[]}))};
+  else{voorbeeld();S.klant=base.klant;S.merk=base.merk;S.serie=base.serie;if(kind==='w3lp'){S.rails[2].items.push(mk('ala3','Laadpaal'));S.wires=[];S.kams=[]}}
+  autowire();autoKams();balance()}
 function voorbeeld(){S={v:3,klant:'',fase:'3',hz:25,merk:'alg',serie:'S200',kams:[],rails:[
   {k:0,r:0,te:W,items:[mk('hs4'),mk('ovs4'),mk('ala16','Cv-ketel'),mk('ala16','Rookmelders')]},
   {k:0,r:1,te:W,items:[mk('als2'),mk('b16','Verlichting'),mk('b16','Wcd woonkamer'),mk('b16','Wcd keuken'),mk('b16','Vaatwasser'),mk('als2'),mk('b16','Verlichting boven'),mk('b16','Wcd boven'),mk('b16','Wcd zolder'),mk('b16','Wcd slaapkamers')]},
