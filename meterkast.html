@@ -232,7 +232,7 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
     <section class="card" id="verCard">
       <h2>Groepenverklaring</h2>
       <div id="verkl"></div>
-      <div class="row" style="margin-top:8px"><button id="copy" type="button">Kopieer als tekst</button><button id="print" type="button">Afdrukken of PDF</button><button id="labels" type="button">Labelstroken</button></div>
+      <div class="row" style="margin-top:8px"><button id="share" type="button" class="go">Delen</button><button id="copy" type="button">Kopieer als tekst</button><button id="print" type="button">Afdrukken of PDF</button><button id="labels" type="button">Labelstroken</button></div>
       <p class="note" id="msg" role="status">Screenshot: zijknop en volume-omhoog tegelijk.</p>
     </section>
   </div>
@@ -731,6 +731,10 @@ $('labels').addEventListener('click',()=>{number();const rows=S.rails.slice().so
     return[`<span style="width:${17.5*t.te}mm">${lab}</span>`]}).join('')}${r.te-used(r)>0?Array.from({length:r.te-used(r)},()=>'<span>&nbsp;</span>').join(''):''}</div>`).join('');
   document.body.classList.add('print-labels');const pg=document.createElement('style');pg.id='lpage';pg.textContent='@page{size:A4 landscape;margin:10mm}';document.head.appendChild(pg);setTimeout(()=>{print();document.body.classList.remove('print-labels');pg.remove()},100)});
 addEventListener('afterprint',()=>document.body.classList.remove('print-labels'));
+/* iPhone deelmenu: groepenverklaring naar Notities, Mail of WhatsApp */
+$('share').addEventListener('click',async()=>{const txt=window.__txt||'';
+  if(navigator.share){try{await navigator.share({title:'Groepenverklaring'+(S.klant?' '+S.klant:''),text:txt});$('msg').textContent='Gedeeld.'}catch(e){if(e.name!=='AbortError')$('msg').textContent='Delen lukt niet. Gebruik Kopieer als tekst.'}}
+  else{try{await navigator.clipboard.writeText(txt);$('msg').textContent='Delen kan hier niet, de tekst is gekopieerd.'}catch{$('msg').textContent='Delen lukt niet. Maak een screenshot.'}}});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);$('msg').textContent='Gekopieerd. Plak het in je werkbon.'}catch{$('msg').textContent='Kopiëren lukt niet. Maak een screenshot.'}});
 addEventListener('resize',()=>{clearTimeout(window.__r);window.__r=setTimeout(draw,150)});
 
