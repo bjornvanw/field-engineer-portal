@@ -141,6 +141,11 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
   .kastcard{break-inside:avoid}#verkl{break-inside:avoid;border:1.5px solid #000}#verkl .top{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .m,.enc,.track,.strip,#wb,#wt{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .m,.pi,.track{-webkit-touch-callout:none}
+#labelsheet{display:none}
+@media print{body.print-labels>*:not(#labelsheet){display:none!important}body.print-labels #labelsheet{display:block;font-family:Manrope,Arial,sans-serif;color:#000}
+  #labelsheet h3{font-size:10pt;margin:0 0 3mm}#labelsheet .ls{display:flex;margin:0 0 6mm;border:.3mm solid #000;width:max-content;break-inside:avoid}
+  #labelsheet .ls span{box-sizing:border-box;width:17.5mm;height:12mm;border-right:.2mm dashed #666;padding:.6mm .5mm;font-size:5.6pt;line-height:1.15;text-align:center;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+  #labelsheet .ls span b{font-size:8pt}#labelsheet .ls span:last-child{border-right:0}#labelsheet p{font-size:7pt;margin:0 0 2mm}}
 </style>
 </head>
 <body>
@@ -227,11 +232,12 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
     <section class="card" id="verCard">
       <h2>Groepenverklaring</h2>
       <div id="verkl"></div>
-      <div class="row" style="margin-top:8px"><button id="copy" type="button">Kopieer als tekst</button><button id="print" type="button">Afdrukken of PDF</button></div>
+      <div class="row" style="margin-top:8px"><button id="copy" type="button">Kopieer als tekst</button><button id="print" type="button">Afdrukken of PDF</button><button id="labels" type="button">Labelstroken</button></div>
       <p class="note" id="msg" role="status">Screenshot: zijknop en volume-omhoog tegelijk.</p>
     </section>
   </div>
 </main>
+<div id="labelsheet" aria-hidden="true"></div>
 <div id="ghost" hidden></div>
 <div id="toast" hidden role="status" aria-live="polite"></div>
 <script>
@@ -719,6 +725,12 @@ $('mkTpl').addEventListener('change',e=>{const k=e.target.value;if(!k)return;sna
   $('mkKlant').value=S.klant||'';$('mkFase').value=S.fase;fillHz();$('mkKast').value=nR();sel=null;pend=null;draw();
   const nb=controles().list.filter(x=>x[0]==='bad').length;toast(nb?'warn':'ok',`Standaardkast geladen${nb?`, ${nb} punt(en) om na te kijken`:''}. Pas hem aan naar de situatie. Met Terug krijg je je vorige kast.`,7000)});
 $('zoom').addEventListener('click',()=>{ZOOM=ZOOM===1?1.7:1;$('zoom').setAttribute('aria-pressed',ZOOM>1);$('zoom').textContent=ZOOM>1?'Uitzoomen':'Inzoomen';draw();toast('ok',ZOOM>1?'Ingezoomd: veeg opzij om de hele kast te zien. Tijdens slepen schuift de kast mee aan de rand.':'Hele kast in beeld.')});
+/* labelstroken op ware grootte: 17,5 mm per module, per rij */
+$('labels').addEventListener('click',()=>{number();const rows=S.rails.slice().sort((a,b)=>a.k-b.k||a.r-b.r);
+  $('labelsheet').innerHTML=`<h3>Labelstroken ${esc(S.klant||'')}</h3><p>Ware grootte: 17,5 mm per module. Druk af op 100% (niet passend maken).</p>`+rows.filter(r=>r.items.length).map(r=>`<p>${esc(railName(r))}</p><div class="ls">${r.items.flatMap(it=>{const t=T[it.t];const lab=t.kind==='als'?`<b>A${ALS[it.id]+1}</b>${it.idn||30} mA`:t.kind==='hs'?'<b>Hoofd</b>schakelaar':t.kind==='ovs'?'<b>OVS</b>':`<b>${it._nr}</b>${esc(it.l||'')}`;
+    return[`<span style="width:${17.5*t.te}mm">${lab}</span>`]}).join('')}${r.te-used(r)>0?Array.from({length:r.te-used(r)},()=>'<span>&nbsp;</span>').join(''):''}</div>`).join('');
+  document.body.classList.add('print-labels');const pg=document.createElement('style');pg.id='lpage';pg.textContent='@page{size:A4 landscape;margin:10mm}';document.head.appendChild(pg);setTimeout(()=>{print();document.body.classList.remove('print-labels');pg.remove()},100)});
+addEventListener('afterprint',()=>document.body.classList.remove('print-labels'));
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);$('msg').textContent='Gekopieerd. Plak het in je werkbon.'}catch{$('msg').textContent='Kopiëren lukt niet. Maak een screenshot.'}});
 addEventListener('resize',()=>{clearTimeout(window.__r);window.__r=setTimeout(draw,150)});
 
