@@ -140,6 +140,7 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
   main{display:block;padding:0}.col{display:block}.card{border:0;padding:0;margin:0 0 8mm}#kwrap{overflow:visible}
   .kastcard{break-inside:avoid}#verkl{break-inside:avoid;border:1.5px solid #000}#verkl .top{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .m,.enc,.track,.strip,#wb,#wt{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.m,.pi,.track{-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -186,6 +187,7 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
   <div class="col">
     <section class="card kastcard">
       <h2><span>Groepenkast</span><span id="kvrij"></span></h2>
+      <div class="row" style="justify-content:flex-end;margin:-4px 0 6px"><button id="zoom" type="button" class="ghost" aria-pressed="false">Inzoomen</button></div>
       <div id="kwrap"><div id="kast"></div></div>
       <div id="trash">Hierheen slepen om te verwijderen</div>
       <div class="row" id="kamBar" hidden style="margin-top:8px"><label for="kType" style="min-width:160px">Kamrail<select id="kType"><option value="1">1-fase</option><option value="3">3-fase</option></select></label><button id="kamAuto" type="button">Kamrails automatisch</button><button id="kamClear" type="button" class="danger">Alle kamrails weg</button></div>
@@ -433,7 +435,9 @@ $('eMm').innerHTML=MM.map(m=>`<option value="${m}">${fmm(m)} mm²</option>`).joi
 $('mkKast').innerHTML=ROWS.map(n=>`<option value="${n}">${n} rijen</option>`).join('');
 function fillHz(){$('mkHz').innerHTML=HZ[S.fase].map(a=>`<option value="${a}">${S.fase==='3'?'3×':'1×'}${a} A</option>`).join('');$('mkHz').value=S.hz}
 
-let U=20;
+let U=20,ZOOM=1;
+/* iPhone: geen vergrootglas of menu bij lang vasthouden, en de pagina niet laten meeschuiven tijdens slepen */
+document.addEventListener('touchmove',e=>{if(drag||wdrag||kdrag)e.preventDefault()},{passive:false});
 function controles(){number();const o=[],items=all(),hz=S.hz;const bad=new Set();
   (S.kams||[]).forEach(k=>{const r=kamInfo(k);if(r.bad)o.push(['bad','Kamrail: '+r.bad]);else if(!r.src)o.push(['warn','Een kamrail heeft nog geen voeding. Sluit de eerste automaat aan in Bedraden.'])});
   if(!items.some(i=>T[i.t].kind==='hs'))o.push(['bad','Geen hoofdschakelaar. Elke installatie heeft een hoofdschakelaar die alles in één keer vrijschakelt.']);
@@ -463,7 +467,7 @@ function controles(){number();const o=[],items=all(),hz=S.hz;const bad=new Set()
 
 function draw(){normalize();number();
   sortRails();const K=nK(),NR=nR();
-  U=Math.max(16,Math.min(34,Math.floor(($('kwrap').clientWidth-4-64-K*20-(K+1)*6)/(K*W))));
+  U=Math.round(Math.max(16,Math.min(34,Math.floor(($('kwrap').clientWidth-4-64-K*20-(K+1)*6)/(K*W))))*ZOOM);
   const kast=$('kast');kast.style.setProperty('--u',U+'px');
   const C=controles();const vrij=S.rails.reduce((a,r)=>a+Math.max(0,r.te-used(r)),0);
   $('kvrij').textContent=`${vrij} modules vrij`;
@@ -576,7 +580,8 @@ function drawWpan(){const p=$('wpan');if(!wiring||!wsel||(wsel!=='net'&&!item(ws
 
 /* ---------- slepen ---------- */
 const ghost=$('ghost');let drag=null,wdrag=null,kdrag=null,lastKey='',hovId=null;
-function autoscroll(d){if(!d.as)d.as=setInterval(()=>{const y=d.cy,h=innerHeight,v=y<90?-(90-y)/3:y>h-70?(y-(h-70))/3:0;if(v)scrollBy(0,v)},16)}
+function autoscroll(d){if(!d.as)d.as=setInterval(()=>{const y=d.cy,h=innerHeight,v=y<90?-(90-y)/3:y>h-70?(y-(h-70))/3:0;if(v)scrollBy(0,v);
+  const kw=$('kwrap'),b=kw.getBoundingClientRect();if(d.cx!=null&&d.cy>b.top&&d.cy<b.bottom){if(d.cx<b.left+36)kw.scrollLeft-=8;else if(d.cx>b.right-36)kw.scrollLeft+=8}},16)}
 function target(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;if(el.closest('#trash'))return{trash:true};
   const track=el.closest('.track')||el.closest('.rij')?.querySelector('.track');if(!track)return null;
   const ri=+track.dataset.r,ms=[...track.querySelectorAll('.m')].filter(m=>!drag||m.dataset.id!==drag.src.id),bx=track.getBoundingClientRect();
@@ -584,12 +589,12 @@ function target(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
   for(let i=0;i<ms.length;i++){const b=ms[i].getBoundingClientRect();if(x<b.left+b.width/2){ix=i;px=b.left-bx.left;break}}
   return{track,ri,ix,px}}
 function move(e){
-  if(kdrag&&e.pointerId===kdrag.pid){kdrag.cy=e.clientY;if(!kdrag.moved){if(Math.hypot(e.clientX-kdrag.x0,e.clientY-kdrag.y0)<6)return;kdrag.moved=true;autoscroll(kdrag)}
+  if(kdrag&&e.pointerId===kdrag.pid){kdrag.cy=e.clientY;kdrag.cx=e.clientX;if(!kdrag.moved){if(Math.hypot(e.clientX-kdrag.x0,e.clientY-kdrag.y0)<6)return;kdrag.moved=true;autoscroll(kdrag)}
     e.preventDefault();const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.track .m[data-id]');const b=el?.dataset.id||null;if(b===kdrag.b)return;kdrag.b=b;
     const g=$('kprev');if(!b||b===kdrag.a){if(g)g.innerHTML='';toast('info','Sleep verder over de automaten op dezelfde rij.',0);return}
     const r=kamIn(kdrag.a,b,+$('kType').value),sp=kamSpan({a:kdrag.a,b});if(g&&sp)g.innerHTML=window.__kamSvg(sp.items,$('kType').value==='3',!!r.bad);
     r.bad?toast('bad',r.bad,0):toast(r.warn.length?'warn':'ok',r.warn.join(' ')||'Mag: laat los om de kamrail te leggen.',0);return}
-  if(wdrag&&e.pointerId===wdrag.pid){wdrag.cy=e.clientY;
+  if(wdrag&&e.pointerId===wdrag.pid){wdrag.cy=e.clientY;wdrag.cx=e.clientX;
     if(!wdrag.moved){if(Math.hypot(e.clientX-wdrag.x0,e.clientY-wdrag.y0)<8)return;wdrag.moved=true;autoscroll(wdrag)}
     e.preventDefault();const k=$('kast').getBoundingClientRect(),a=pt(wdrag.f,'out');
     if(a)$('tmp')?.setAttribute('d',`M${a.x},${a.y} L${e.clientX-k.left},${e.clientY-k.top}`);
@@ -597,7 +602,7 @@ function move(e){
     if(h!==hovId){document.querySelectorAll('.tok,.tbad').forEach(x=>x.classList.remove('tok','tbad'));hovId=h;
       if(h){const r=check(wdrag.f,h);el.classList.add(r.bad?'tbad':'tok');r.bad?toast('bad',r.bad,0):toast(r.warn.length?'warn':'ok',r.warn.join(' ')||`Mag: ${naam(wdrag.f)} → ${naam(h)}.`,0)}else toast('info','Sleep naar het component dat gevoed moet worden.',0)}
     return}
-  if(!drag||e.pointerId!==drag.pid)return;drag.cy=e.clientY;
+  if(!drag||e.pointerId!==drag.pid)return;drag.cy=e.clientY;drag.cx=e.clientX;
   if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;drag.moved=true;document.body.classList.add('dragging');autoscroll(drag);
     ghost.hidden=false;ghost.style.setProperty('--u',U+'px');ghost.innerHTML=modHtml(drag.src.t)}
   e.preventDefault();ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
@@ -713,6 +718,7 @@ addEventListener('beforeprint',()=>{draw();drawWires()});addEventListener('after
 $('mkTpl').addEventListener('change',e=>{const k=e.target.value;if(!k)return;snap();sjabloon(k);e.target.value='';
   $('mkKlant').value=S.klant||'';$('mkFase').value=S.fase;fillHz();$('mkKast').value=nR();sel=null;pend=null;draw();
   const nb=controles().list.filter(x=>x[0]==='bad').length;toast(nb?'warn':'ok',`Standaardkast geladen${nb?`, ${nb} punt(en) om na te kijken`:''}. Pas hem aan naar de situatie. Met Terug krijg je je vorige kast.`,7000)});
+$('zoom').addEventListener('click',()=>{ZOOM=ZOOM===1?1.7:1;$('zoom').setAttribute('aria-pressed',ZOOM>1);$('zoom').textContent=ZOOM>1?'Uitzoomen':'Inzoomen';draw();toast('ok',ZOOM>1?'Ingezoomd: veeg opzij om de hele kast te zien. Tijdens slepen schuift de kast mee aan de rand.':'Hele kast in beeld.')});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);$('msg').textContent='Gekopieerd. Plak het in je werkbon.'}catch{$('msg').textContent='Kopiëren lukt niet. Maak een screenshot.'}});
 addEventListener('resize',()=>{clearTimeout(window.__r);window.__r=setTimeout(draw,150)});
 
