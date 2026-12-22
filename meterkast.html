@@ -146,6 +146,9 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
   #labelsheet h3{font-size:10pt;margin:0 0 3mm}#labelsheet .ls{display:flex;margin:0 0 6mm;border:.3mm solid #000;width:max-content;break-inside:avoid}
   #labelsheet .ls span{box-sizing:border-box;width:17.5mm;height:12mm;border-right:.2mm dashed #666;padding:.6mm .5mm;font-size:5.6pt;line-height:1.15;text-align:center;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
   #labelsheet .ls span b{font-size:8pt}#labelsheet .ls span:last-child{border-right:0}#labelsheet p{font-size:7pt;margin:0 0 2mm}}
+.mat{width:100%;border-collapse:collapse;font-size:14px}.mat td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}.mat td:first-child{font-weight:800;width:3.2em;text-align:right;padding-right:10px}.mat small{color:var(--mute)}
+@media (max-width:999px){#matCard{order:7}}
+@media print{#matCard{display:none!important}}
 </style>
 </head>
 <body>
@@ -228,6 +231,11 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
       <ul class="chk" id="chk"></ul>
       <div class="row" style="margin-top:8px" id="balRow"><button id="bal" type="button">Fasen verdelen</button></div>
       <p class="note">Getoetst aan NEN 1010 voor woningen. Kabelwaarden: installatiemethode B2 (in buis), zonder correctie voor temperatuur of bundeling. Toets altijd ter plaatse.</p>
+    </section>
+    <section class="card" id="matCard">
+      <h2>Materiaallijst</h2>
+      <table class="mat" id="mat"></table>
+      <p class="note">Telling uit de tekening. Adereindhulzen: per draadeinde, dubbel waar 2 draden onder één schroef zitten.</p>
     </section>
     <section class="card" id="verCard">
       <h2>Groepenverklaring</h2>
@@ -504,7 +512,7 @@ function draw(){normalize();number();
     if(gk)$('eKar').value=it.kar;if(t.kind==='als'){$('eTyp').value=it.typ;$('eIdn').value=it.idn}if(!$('eInL').hidden)$('eIn').value=inOf(it);
     $('eAbb').textContent=isAbb()?`ABB-type: ${abb(it)}`:'';$('eIz').textContent=t.In?`Kabel ${fmm(it.mm)} mm² kan ${iz(it.mm,t.p===3?3:2)} A aan, automaat ${inOf(it)} A: ${iz(it.mm,t.p===3?3:2)>=inOf(it)?'in orde.':'te dun.'}`:''}
   drawWpan();save();
-  requestAnimationFrame(drawWires)}
+  requestAnimationFrame(()=>{drawWires();drawMat()})}
 
 /* ---------- echte bedrading ---------- */
 const hasN=id=>id==='net'||['hs','als','ovs','ala'].includes(ty(id)?.kind);
@@ -558,6 +566,7 @@ function drawWires(){const wb=$('wb'),wt=$('wt');if(!wb)return;const k=$('kast')
     const d=`M${ax},${c.a.e} V${c.lane} H${bx} V${c.b.e}`;
     back+=`<path d="${d}" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="4" stroke-linejoin="round" transform="translate(.8,1.2)"/><path d="${d}" fill="none" stroke="${col(c)}" stroke-width="2.6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="rgba(255,255,255,${c.n?.35:.22})" stroke-width=".8" stroke-linejoin="round" transform="translate(-.5,-.5)"/>`});
   /* eindjes met gele adereindhuls */
+  window.__fer={e:0,d:0};Object.values(ends).forEach(l=>{if(l.length>1)window.__fer.d++;else window.__fer.e++});
   Object.values(ends).forEach(l=>{const [c0,w0]=l[0];const s=w0==='a'?c0.a:c0.b;if(!s)return;const dir=s.side==='top'?-1:1;const twin=l.length>1;
     l.forEach(([c,w])=>{const x=s.x+(c['d'+w]||0);front+=`<line x1="${x}" y1="${s.e}" x2="${x}" y2="${s.y+dir*9}" stroke="${col(c)}" stroke-width="2.6"/><line x1="${x-.5}" y1="${s.e}" x2="${x-.5}" y2="${s.y+dir*9}" stroke="rgba(255,255,255,.22)" stroke-width=".7"/>`});
     const fw=twin?7.4:4.8,y1=s.y+dir*4,y2=s.y+dir*10;front+=`<rect x="${s.x-fw/2}" y="${Math.min(y1,y2)}" width="${fw}" height="6" rx="1.2" fill="url(#gFer)" stroke="#a88a00" stroke-width=".6"/><rect x="${s.x-1.4}" y="${Math.min(s.y,y1)}" width="2.8" height="4" fill="url(#gTin)"/>`});
@@ -572,6 +581,15 @@ function drawWires(){const wb=$('wb'),wt=$('wt');if(!wb)return;const k=$('kast')
   window.__kamSvg=kamSvg;
   wb.innerHTML=back;wt.innerHTML=DEFS+front+'<g id="kprev"></g><path id="tmp" fill="none" stroke="#ff6a00" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>';
   $('wleg').innerHTML=`<span style="--c:#141414">fase${S.fase==='3'?' (L1, L2, L3)':''}</span><span style="--c:#1d5bd8">nul</span><span style="--c:#ffd400">adereindhuls</span><span style="--c:#8b9198">kamrail</span>`}
+/* materiaallijst: componenten, kamrails, afdekstrips en adereindhulzen */
+function drawMat(){const m=new Map(),add=(k,sub,n=1)=>{const o=m.get(k)||{n:0,sub};o.n+=n;m.set(k,o)};
+  all().forEach(i=>{const t=T[i.t];const name=t.kind==='grp'||t.kind==='ala'?`${t.kind==='ala'?'Aardlekautomaat':t.p>1?t.s:'Installatieautomaat'} ${kort(i)}`:t.kind==='als'?`${t.n.replace(' 30 mA','')} ${inOf(i)} A, ${i.idn} mA type ${i.typ}`:t.kind==='hs'?`${t.n} ${inOf(i)} A`:t.n;
+    if(t.kind==='grp'&&t.p===2)add(`Installatieautomaat ${i.kar}${inOf(i)}`,isAbb()?abb({...i,t:'b16'}):'',2);else add(name,isAbb()?abb(i):'')});
+  kamRuns().forEach(r=>add(`Kamrail ${r.f3?'3-fase':'1-fase'}`,`op maat: ${r.items.reduce((a,i)=>a+T[i.t].te,0)} modules`));
+  const vrij=S.rails.reduce((a,r)=>a+Math.max(0,r.te-used(r)),0);if(vrij)add('Afdekstrip, per module','',vrij);
+  const f=window.__fer||{e:0,d:0};if(f.e)add('Adereindhuls geel, enkel','',f.e);if(f.d)add('Adereindhuls geel, dubbel','',f.d);
+  add(`Kast 12 modules, ${nR()} rijen`,'',nK());
+  $('mat').innerHTML=[...m].map(([k,o])=>`<tr><td>${o.n}×</td><td>${esc(k)}${o.sub?`<br><small>${esc(o.sub)}</small>`:''}</td></tr>`).join('')}
 function drawWpan(){const p=$('wpan');if(!wiring||!wsel||(wsel!=='net'&&!item(wsel))){p.hidden=true;return}p.hidden=false;
   if(wsel==='net'){$('wTitle').textContent='kWh-meter';$('wBody').innerHTML=`<p class="note" style="margin:0">Sleep een draad van de kWh-meter naar de hoofdschakelaar.</p>`;return}
   const w=feedW(wsel),t=ty(wsel);$('wTitle').textContent=cap(naam(wsel));
