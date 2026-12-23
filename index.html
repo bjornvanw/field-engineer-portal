@@ -218,7 +218,7 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
   </div>
   <div id="wb" aria-label="Werkbontekst"><div class="top">Werkbontekst</div><pre id="wbTxt"></pre></div>
   <div class="out" id="wbMis"></div>
-  <div class="acts"><button id="wCopy" class="btn go" type="button">Kopieer werkbontekst</button><button id="wDos" type="button">Kopieer voor dossier</button><button id="wReset" type="button">Nieuwe klus</button></div>
+  <div class="acts"><button id="wCopy" class="btn go" type="button">Kopieer werkbontekst</button><button id="wShare" type="button">Delen</button><button id="wDos" type="button">Kopieer voor dossier</button><button id="wReset" type="button">Nieuwe klus</button></div>
   <p class="note" id="wMsg" role="status"></p>
   <p class="note">Kopieer voor dossier geeft een korte "klaar bij"-tekst. Plak die in de backoffice-chat, dan werkt Fleur het klantdossier bij. Alles blijft op je telefoon; de portal zet niets in OutSmart.</p>
 </section>
@@ -364,6 +364,9 @@ $('reset').addEventListener('click',()=>{const keep={abo:S.abo,runs:[]};S=keep;s
 
 const kopie=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);$('wMsg').textContent=ok}catch{$('wMsg').textContent='Kopiëren lukt hier niet. Selecteer de tekst en kopieer hem zelf.'}};
 $('wCopy').addEventListener('click',()=>kopie(window.__wb,'Werkbontekst gekopieerd. Plak hem in OutSmart.'));
+$('wShare').addEventListener('click',async()=>{const txt=window.__wb||'';if(!txt.trim()){$('wMsg').textContent='Nog niets om te delen.';return}
+  if(navigator.share){try{await navigator.share({title:'Werkbontekst'+(S.kl?' '+S.kl:''),text:txt});$('wMsg').textContent='Gedeeld.'}catch(e){if(e.name!=='AbortError')$('wMsg').textContent='Delen lukt niet. Gebruik Kopieer werkbontekst.'}}
+  else kopie(txt,'Delen kan hier niet, de werkbontekst is gekopieerd.')});
 $('wDos').addEventListener('click',()=>kopie(window.__dos,'Gekopieerd. Plak het in de backoffice-chat voor het dossier.'));
 $('wReset').addEventListener('click',()=>{['wMeld','wWerk','wLicht','wMat','wRes','wTijd','wMeet','wVolg'].forEach(f=>{delete S[f];$(f).value=''});save();render();$('wMsg').textContent='Klusvelden leeg gemaakt. Metingen staan nog bij Speedtest.'});
 /* vlan */
