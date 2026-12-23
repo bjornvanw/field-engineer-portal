@@ -93,7 +93,7 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
 <header>
   <h1>Field engineer portal</h1>
   <p>Meten en vastleggen voor de werkbon. Gebouwd door Thijs.</p>
-  <nav id="nav"><a href="#speedtest">Speedtest</a><a href="#ip">Mijn IP</a><a href="#vlan">VLAN</a><a href="#kabel">Kabeltest</a><a href="#klus">Klus af</a><a href="#onderweg">Onderweg</a></nav>
+  <nav id="nav"><a href="#speedtest">Speedtest</a><a href="#ip">Mijn IP</a><a href="#vlan">VLAN</a><a href="#kabel">Kabeltest</a><a href="#glas">Glasvezel</a><a href="#klus">Klus af</a><a href="#onderweg">Onderweg</a></nav>
 </header>
 <main>
 <section id="speedtest">
@@ -177,7 +177,9 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
   </dl>
   <p class="note">De UT685B toont geen VLAN, IP-adres of linksnelheid. Daarvoor heb je een netwerktester met LLDP/CDP nodig (zie VLAN). Bron: <a href="https://meters.uni-trend.com/product/ut685b/" target="_blank" rel="noopener">UNI-T UT685B</a>.</p>
 
-  <h2 style="margin-top:36px">Lichtniveau glasvezel</h2>
+</section>
+<section id="glas">
+  <h2>Lichtniveau glasvezel</h2>
   <p class="lead">Vul in wat je powermeter aan de ONT-kant meet, op 1490 nm (GPON) of 1577 nm (XGS-PON).</p>
   <div class="grid">
     <label for="gTech">Techniek<select id="gTech"><option value="gpon">GPON (B+)</option><option value="xgs">XGS-PON</option><option value="p2p">Actief / P2P</option></select></label>
@@ -185,7 +187,20 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
   </div>
   <div class="out" id="gOut">Vul een meetwaarde in.</div>
   <div id="gScale" style="margin-top:12px"></div>
+  <div class="row" style="margin-top:12px"><button id="gNaar" type="button">Zet in Klus af</button> <span id="gMsg" class="note" aria-live="polite"></span></div>
   <p class="note">Richtwaarden van Ruben. Een 1:32-splitter kost al ongeveer 17 dB en elke vuile SC/APC-connector 0,5 tot 1 dB extra. Eerst poetsen, dan opnieuw meten.</p>
+
+  <h2 style="margin-top:36px">Dempingsbudget</h2>
+  <p class="lead">Wat mag je verwachten? Reken de demping van de route uit en vergelijk met je meting.</p>
+  <div class="grid">
+    <label for="bZend">Zendvermogen OLT (dBm)<input id="bZend" type="number" step="0.5" inputmode="decimal" value="3"></label>
+    <label for="bSplit">Splitter<select id="bSplit"><option value="0">Geen (P2P)</option><option value="3.6">1:2</option><option value="7.2">1:4</option><option value="10.5">1:8</option><option value="13.8">1:16</option><option value="17.1" selected>1:32</option><option value="20.4">1:64</option></select></label>
+    <label for="bKm">Lengte (km)<input id="bKm" type="number" min="0" step="0.1" inputmode="decimal" value="3"></label>
+    <label for="bCon">Connectoren<input id="bCon" type="number" min="0" step="1" inputmode="numeric" value="4"></label>
+    <label for="bLas">Lassen<input id="bLas" type="number" min="0" step="1" inputmode="numeric" value="6"></label>
+  </div>
+  <div class="out" id="bOut"></div>
+  <p class="note">Rekenwaarden: 0,35 dB/km (1310 nm, op 1490 nm iets lager), 0,5 dB per connector, 0,1 dB per las, splitter volgens ITU-tabel. Meet je meer dan 3 dB onder de verwachting, dan zit er ergens vuil, een knik of een slechte las.</p>
 </section>
 <section id="klus">
   <h2>Klus afronden</h2>
@@ -230,7 +245,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 
 /* tabs */
-const tabs=['speedtest','ip','vlan','kabel','klus','onderweg'];
+const tabs=['speedtest','ip','vlan','kabel','glas','klus','onderweg'];
 function show(){const h=location.hash.slice(1),t=tabs.includes(h)?h:'speedtest';
   tabs.forEach(x=>$(x).classList.toggle('on',x===t));
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t));}
@@ -294,7 +309,7 @@ function render(){
     meet.push(`Snelheid ${b==='Meting'?'':b+' '}(gem.): ${isNaN(d)?'-':nl(d)} down / ${isNaN(u)?'-':nl(u)} up Mbit/s, ping ${isNaN(pp)?'-':nl(pp,1)} ms`);});
   if(res.length&&abo&&!isNaN(D))meet.push('Beoordeling snelheid: '+v.textContent);
   const lv=parseFloat(String(S.wLicht||'').replace(',','.').replace('−','-'));
-  if(S.wLicht){let o='';if(!isNaN(lv)){const x=lv>0?-lv:lv;o=x>-8?' (te sterk, boven -8 dBm)':x<-27?' (te zwak, onder -27 dBm)':x<-25?' (grensgeval, tussen -25 en -27 dBm)':' (binnen norm GPON)';}
+  if(S.wLicht){let o='';if(!isNaN(lv)){const x=lv>0?-lv:lv;o=x>-8?' (te sterk, boven -8 dBm)':x<-27?' (te zwak, onder -27 dBm)':x<-23?' (krap, tussen -23 en -27 dBm)':' (binnen norm GPON)';}
     meet.push(`Lichtniveau: ${String(S.wLicht).trim()} dBm${o}`);}
   ex.forEach(x=>meet.push(x.join(': ')));
   String(S.wMeet||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>meet.push(x));
@@ -376,6 +391,21 @@ function oordeel(){const t=G[$('gTech').value],v=parseFloat(String($('gDb').valu
   $('gScale').innerHTML=`<div style="position:relative;height:16px;border-radius:8px;overflow:hidden;background:var(--line)">${seg(lo,t.krap,'var(--bad)')}${seg(t.krap,t.goed[0],'var(--warn)')}${seg(t.goed[0],t.hoog,'var(--ok)')}${seg(t.hoog,hi,'var(--bad)')}<b style="position:absolute;left:calc(${pos(val)}% - 2px);top:-2px;bottom:-2px;width:4px;background:var(--ink)"></b></div><div style="position:relative;height:20px;font-size:13px;color:var(--mute);margin-top:4px">${[t.krap,t.goed[0],t.hoog].map(x=>`<span style="position:absolute;left:${pos(x)}%;transform:translateX(-50%)">${x}</span>`).join('')}</div>`;}
 try{const d=JSON.parse(localStorage.getItem(K));if(d){$('gTech').value=d.t||'gpon';$('gDb').value=d.v||''}}catch{}
 $('gTech').addEventListener('change',oordeel);$('gDb').addEventListener('input',oordeel);oordeel();
+$('gNaar').addEventListener('click',()=>{const v=String($('gDb').value).trim();if(!v){$('gMsg').textContent='Vul eerst een meetwaarde in.';return}
+  const w=$('wLicht');w.value=v.replace('.',',');w.dispatchEvent(new Event('input',{bubbles:true}));$('gMsg').textContent='Staat in Klus af bij Lichtniveau.'});
+const KB='fe-budget-v1',BF=['bZend','bSplit','bKm','bCon','bLas'];
+function budget(){const n=id=>parseFloat(String($(id).value).replace(',','.'))||0;const t=G[$('gTech').value];
+  try{localStorage.setItem(KB,JSON.stringify(BF.map(i=>$(i).value)))}catch{}
+  const d=n('bSplit')+n('bKm')*0.35+n('bCon')*0.5+n('bLas')*0.1,exp=n('bZend')-d;
+  const f=x=>x.toLocaleString('nl-NL',{maximumFractionDigits:1});
+  const m=parseFloat(String($('gDb').value).replace(',','.'));const mv=isNaN(m)?null:(m>0?-m:m);
+  let c=exp<t.krap?'bad':exp<t.goed[0]?'warn':'ok';
+  let txt=`Demping route ${f(d)} dB. Verwacht ontvangen: ${f(exp)} dBm.`;
+  if(mv!==null){const v=mv-exp;txt+=` Je meting ${f(mv)} dBm ligt ${f(Math.abs(v))} dB ${v<0?'onder':'boven'} de verwachting.`;
+    if(v<-3){c='warn';txt+=' Dat is meer dan 3 dB extra verlies: poetsen, patches en lassen controleren.'}else txt+=' Dat klopt met de route.'}
+  $('bOut').className='out '+c;$('bOut').textContent=txt}
+try{const d=JSON.parse(localStorage.getItem(KB));if(d)BF.forEach((i,k)=>{if(d[k]!=null)$(i).value=d[k]})}catch{}
+BF.forEach(i=>$(i).addEventListener('input',budget));$('bSplit').addEventListener('change',budget);$('gTech').addEventListener('change',budget);$('gDb').addEventListener('input',budget);budget();
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
