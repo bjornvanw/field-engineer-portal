@@ -112,7 +112,7 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
     <div class="live"><div class="ph" id="phase">Klaar om te meten</div><div class="bar"><i id="prog" style="width:0%"></i></div>
     <div class="figs"><div class="fig"><span>Download</span><b id="lD">–</b></div><div class="fig"><span>Upload</span><b id="lU">–</b></div><div class="fig"><span>Ping</span><b id="lP">–</b></div></div></div>
   </div>
-  <div class="acts"><button id="copy" type="button">Kopieer als tekst</button><button id="reset" type="button">Nieuwe meting</button></div>
+  <div class="acts"><button id="share" type="button">Delen</button><button id="copy" type="button">Kopieer als tekst</button><button id="reset" type="button">Nieuwe meting</button></div>
   <p class="note" id="msg" role="status"></p>
 
   <div id="rap" aria-label="Meetrapport">
@@ -359,6 +359,9 @@ st.addEventListener('click',async()=>{if(busy)return;busy=true;st.disabled=true;
   S.when=stamp();save();render();setLive();stop('Klaar. Het rapport staat hieronder.');
   $('rap').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
 
+$('share').addEventListener('click',async()=>{const txt=window.__txt||'';if(!txt.trim()){$('msg').textContent='Nog geen meting om te delen.';return}
+  if(navigator.share){try{await navigator.share({title:'Meetrapport'+(S.kl?' '+S.kl:''),text:txt});$('msg').textContent='Gedeeld.'}catch(e){if(e.name!=='AbortError')$('msg').textContent='Delen lukt niet. Gebruik Kopieer als tekst.'}}
+  else{try{await navigator.clipboard.writeText(txt);$('msg').textContent='Delen kan hier niet, het rapport is gekopieerd.'}catch{$('msg').textContent='Delen lukt hier niet. Maak een screenshot van het rapport.'}}});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__txt);$('msg').textContent='Gekopieerd. Plak het in de notitie van je werkbon.'}catch{$('msg').textContent='Kopiëren lukt hier niet. Maak een screenshot van het rapport.'}});
 $('reset').addEventListener('click',()=>{const keep={abo:S.abo,runs:[]};S=keep;save();FIELDS.forEach(f=>{$(f).value=f==='via'?'Wifi 5 en 2,4 GHz':(S[f]??'')});hint();$('kl2').value='';$('msg').textContent='Leeg gemaakt. Het abonnement is bewaard.';render();});
 
