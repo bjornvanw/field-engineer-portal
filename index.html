@@ -309,7 +309,9 @@ function render(){
     meet.push(`Snelheid ${b==='Meting'?'':b+' '}(gem.): ${isNaN(d)?'-':nl(d)} down / ${isNaN(u)?'-':nl(u)} up Mbit/s, ping ${isNaN(pp)?'-':nl(pp,1)} ms`);});
   if(res.length&&abo&&!isNaN(D))meet.push('Beoordeling snelheid: '+v.textContent);
   const lv=parseFloat(String(S.wLicht||'').replace(',','.').replace('−','-'));
-  if(S.wLicht){let o='';if(!isNaN(lv)){const x=lv>0?-lv:lv;o=x>-8?' (te sterk, boven -8 dBm)':x<-27?' (te zwak, onder -27 dBm)':x<-23?' (krap, tussen -23 en -27 dBm)':' (binnen norm GPON)';}
+  if(S.wLicht){let o='';if(!isNaN(lv)){const x=lv>0?-lv:lv;let tk='gpon';try{tk=(JSON.parse(localStorage.getItem('fe-glas-v1'))||{}).t||'gpon'}catch{}
+      const g={gpon:['GPON',-8,-23,-27],xgs:['XGS-PON',-9,-23,-28],p2p:['actief/P2P',-3,-17,-19]}[tk]||['GPON',-8,-23,-27];
+      o=x>g[1]?` (te sterk voor ${g[0]}, boven ${g[1]} dBm)`:x<g[3]?` (te zwak voor ${g[0]}, onder ${g[3]} dBm)`:x<g[2]?` (krap voor ${g[0]}, tussen ${g[2]} en ${g[3]} dBm)`:` (binnen norm ${g[0]})`;}
     meet.push(`Lichtniveau: ${String(S.wLicht).trim()} dBm${o}`);}
   ex.forEach(x=>meet.push(x.join(': ')));
   String(S.wMeet||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>meet.push(x));
