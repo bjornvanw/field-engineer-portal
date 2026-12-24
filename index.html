@@ -433,7 +433,10 @@ function oordeel(){const t=G[$('gTech').value],v=parseFloat(String($('gDb').valu
 try{const d=JSON.parse(localStorage.getItem(K));if(d){$('gTech').value=d.t||'gpon';$('gDb').value=d.v||''}}catch{}
 $('gTech').addEventListener('change',oordeel);$('gDb').addEventListener('input',oordeel);oordeel();
 $('gNaar').addEventListener('click',()=>{const v=String($('gDb').value).trim();if(!v){$('gMsg').textContent='Vul eerst een meetwaarde in.';return}
-  const w=$('wLicht');w.value=v.replace('.',',');w.dispatchEvent(new Event('input',{bubbles:true}));$('gMsg').textContent='Staat in Klus af bij Lichtniveau.'});
+  const w=$('wLicht');w.value=v.replace('.',',');w.dispatchEvent(new Event('input',{bubbles:true}));
+  const m=$('wMeet'),rest=m.value.split('\n').filter(l=>l.trim()&&!l.startsWith('Dempingsbudget:'));
+  if(window.__budget)rest.push(window.__budget);m.value=rest.join('\n');m.dispatchEvent(new Event('input',{bubbles:true}));
+  $('gMsg').textContent=window.__budget?'Staat in Klus af bij Lichtniveau en Overige meetwaarden.':'Staat in Klus af bij Lichtniveau.'});
 const KB='fe-budget-v1',BF=['bZend','bSplit','bKm','bCon','bLas'];
 function budget(){const n=id=>parseFloat(String($(id).value).replace(',','.'))||0;const t=G[$('gTech').value];
   try{localStorage.setItem(KB,JSON.stringify(BF.map(i=>$(i).value)))}catch{}
@@ -441,8 +444,9 @@ function budget(){const n=id=>parseFloat(String($(id).value).replace(',','.'))||
   const f=x=>x.toLocaleString('nl-NL',{maximumFractionDigits:1});
   const m=parseFloat(String($('gDb').value).replace(',','.'));const mv=isNaN(m)?null:(m>0?-m:m);
   let c=exp<t.krap?'bad':exp<t.goed[0]?'warn':'ok';
-  let txt=`Demping route ${f(d)} dB. Verwacht ontvangen: ${f(exp)} dBm.`;
+  let txt=`Demping route ${f(d)} dB. Verwacht ontvangen: ${f(exp)} dBm.`;window.__budget='';
   if(mv!==null){const v=mv-exp;txt+=` Je meting ${f(mv)} dBm ligt ${f(Math.abs(v))} dB ${v<0?'onder':'boven'} de verwachting.`;
+    window.__budget=`Dempingsbudget: verwacht ${f(exp)} dBm, gemeten ${f(mv)} dBm (${v<0?f(Math.abs(v))+' dB extra verlies':'binnen verwachting'})`;
     if(v<-3){c='warn';txt+=' Dat is meer dan 3 dB extra verlies: poetsen, patches en lassen controleren.'}else txt+=' Dat klopt met de route.'}
   $('bOut').className='out '+c;$('bOut').textContent=txt}
 try{const d=JSON.parse(localStorage.getItem(KB));if(d)BF.forEach((i,k)=>{if(d[k]!=null)$(i).value=d[k]})}catch{}
