@@ -235,6 +235,7 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
     <section class="card" id="matCard">
       <h2>Materiaallijst</h2>
       <table class="mat" id="mat"></table>
+      <div class="row" style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="matShare" type="button">Materiaallijst delen</button><span id="matMsg" class="note" aria-live="polite"></span></div>
       <p class="note">Telling uit de tekening. Adereindhulzen: per draadeinde, dubbel waar 2 draden onder één schroef zitten.</p>
     </section>
     <section class="card" id="verCard">
@@ -589,6 +590,7 @@ function drawMat(){const m=new Map(),add=(k,sub,n=1)=>{const o=m.get(k)||{n:0,su
   const vrij=S.rails.reduce((a,r)=>a+Math.max(0,r.te-used(r)),0);if(vrij)add('Afdekstrip, per module','',vrij);
   const f=window.__fer||{e:0,d:0};if(f.e)add('Adereindhuls geel, enkel','',f.e);if(f.d)add('Adereindhuls geel, dubbel','',f.d);
   add(`Kast 12 modules, ${nR()} rijen`,'',nK());
+  window.__mat=['Materiaallijst'+(S.klant?' '+S.klant:''),...[...m].map(([k,o])=>`${o.n}x ${k}${o.sub?' ('+o.sub+')':''}`)].join('\n');
   $('mat').innerHTML=[...m].map(([k,o])=>`<tr><td>${o.n}×</td><td>${esc(k)}${o.sub?`<br><small>${esc(o.sub)}</small>`:''}</td></tr>`).join('')}
 function drawWpan(){const p=$('wpan');if(!wiring||!wsel||(wsel!=='net'&&!item(wsel))){p.hidden=true;return}p.hidden=false;
   if(wsel==='net'){$('wTitle').textContent='kWh-meter';$('wBody').innerHTML=`<p class="note" style="margin:0">Sleep een draad van de kWh-meter naar de hoofdschakelaar.</p>`;return}
@@ -750,6 +752,9 @@ $('labels').addEventListener('click',()=>{number();const rows=S.rails.slice().so
   document.body.classList.add('print-labels');const pg=document.createElement('style');pg.id='lpage';pg.textContent='@page{size:A4 landscape;margin:10mm}';document.head.appendChild(pg);setTimeout(()=>{print();document.body.classList.remove('print-labels');pg.remove()},100)});
 addEventListener('afterprint',()=>document.body.classList.remove('print-labels'));
 /* iPhone deelmenu: groepenverklaring naar Notities, Mail of WhatsApp */
+$('matShare').addEventListener('click',async()=>{const txt=window.__mat||'';
+  if(navigator.share){try{await navigator.share({title:'Materiaallijst',text:txt});$('matMsg').textContent='Gedeeld.'}catch(e){if(e.name!=='AbortError')$('matMsg').textContent='Delen lukt niet.'}}
+  else{try{await navigator.clipboard.writeText(txt);$('matMsg').textContent='Gekopieerd.'}catch{$('matMsg').textContent='Kopiëren lukt hier niet.'}}});
 $('share').addEventListener('click',async()=>{const txt=window.__txt||'';
   if(navigator.share){try{await navigator.share({title:'Groepenverklaring'+(S.klant?' '+S.klant:''),text:txt});$('msg').textContent='Gedeeld.'}catch(e){if(e.name!=='AbortError')$('msg').textContent='Delen lukt niet. Gebruik Kopieer als tekst.'}}
   else{try{await navigator.clipboard.writeText(txt);$('msg').textContent='Delen kan hier niet, de tekst is gekopieerd.'}catch{$('msg').textContent='Delen lukt niet. Maak een screenshot.'}}});
