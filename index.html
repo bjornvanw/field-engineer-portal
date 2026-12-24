@@ -135,6 +135,7 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
     <label for="kk5">Kanalen 5 GHz<input id="kk5" inputmode="numeric" autocomplete="off" placeholder="Bijv. 36, 36, 44, 100"></label>
   </div>
   <div class="out" id="kkOut">Vul de kanalen in die je ziet.</div>
+  <div class="row" style="margin-top:12px"><button id="kkNaar" type="button">Zet in Klus af</button> <span id="kkMsg" class="note" aria-live="polite"></span></div>
   <p class="note">Advies van Mo. 2,4 GHz: alleen 1, 6 of 11 op 20 MHz, want kanalen die minder dan 5 uit elkaar liggen storen elkaar. 5 GHz: 36 tot 48 werkt op alle apparaten, 52 tot 64 en 100 tot 140 zijn DFS-kanalen (radar), die kunnen even wegvallen.</p>
 </section>
 
@@ -394,19 +395,23 @@ addEventListener('claude:export',e=>e.detail.setRows('#vRows',VL.map(r=>({Provid
 {
 const $=id=>document.getElementById(id),K='fe-kanaal-v1';
 const lijst=v=>String(v||'').split(/[^0-9]+/).map(Number).filter(n=>n>0);
-function kanaal(){const a=lijst($('kk24').value),b=lijst($('kk5').value),o=$('kkOut'),r=[];
+function kanaal(){adv=[];const a=lijst($('kk24').value),b=lijst($('kk5').value),o=$('kkOut'),r=[];
   try{localStorage.setItem(K,JSON.stringify([$('kk24').value,$('kk5').value]))}catch{}
   if(a.length){const sc=[1,6,11].map(c=>({c,n:a.filter(x=>x>=1&&x<=13&&Math.abs(x-c)<5).length,z:a.filter(x=>x===c).length}));
     sc.sort((p,q)=>p.n-q.n||p.z-q.z||p.c-q.c);const best=sc[0],tus=a.filter(x=>![1,6,11].includes(x)&&x<=13).length;
-    r.push(`<p><b>2,4 GHz: kanaal ${best.c}</b>, ${best.n?best.n+' '+(best.n===1?'netwerk':'netwerken')+' in de buurt':'geen andere netwerken'} (1: ${sc.find(x=>x.c===1).n}, 6: ${sc.find(x=>x.c===6).n}, 11: ${sc.find(x=>x.c===11).n}). Breedte 20 MHz.${tus?` Er ${tus===1?'zit 1 buur':'zitten '+tus+' buren'} tussen 1, 6 en 11 in, die storen twee kanalen tegelijk.`:''}</p>`)}
+    adv.push(`2,4 GHz naar kanaal ${best.c} (20 MHz)`);r.push(`<p><b>2,4 GHz: kanaal ${best.c}</b>, ${best.n?best.n+' '+(best.n===1?'netwerk':'netwerken')+' in de buurt':'geen andere netwerken'} (1: ${sc.find(x=>x.c===1).n}, 6: ${sc.find(x=>x.c===6).n}, 11: ${sc.find(x=>x.c===11).n}). Breedte 20 MHz.${tus?` Er ${tus===1?'zit 1 buur':'zitten '+tus+' buren'} tussen 1, 6 en 11 in, die storen twee kanalen tegelijk.`:''}</p>`)}
   if(b.length){const G=[[36,'36 tot 48',0],[52,'52 tot 64',1],[100,'100 tot 112',1],[116,'116 tot 128',1],[132,'132 tot 140',1]];
     const sc=G.map(([s,n,dfs])=>({s,n,dfs,c:b.filter(x=>x>=s&&x<=s+12).length}));
     const min=[...sc].sort((p,q)=>p.c-q.c||p.dfs-q.dfs)[0];const best=sc[0].c<=min.c+1?sc[0]:min;
-    r.push(`<p><b>5 GHz: kanaal ${best.s}</b> (blok ${best.n}, ${best.c?best.c+' '+(best.c===1?'netwerk':'netwerken'):'vrij'}). ${best.dfs?'Dit is een DFS-blok: bij radar springt de router even weg. Valt het vaak weg, kies dan 36 en zet de breedte op 40 MHz.':best.c?'Druk: zet de breedte op 40 MHz.':'Breedte 80 MHz kan.'}</p>`)}
+    adv.push(`5 GHz naar kanaal ${best.s} (${best.dfs||best.c?'40':'80'} MHz)`);r.push(`<p><b>5 GHz: kanaal ${best.s}</b> (blok ${best.n}, ${best.c?best.c+' '+(best.c===1?'netwerk':'netwerken'):'vrij'}). ${best.dfs?'Dit is een DFS-blok: bij radar springt de router even weg. Valt het vaak weg, kies dan 36 en zet de breedte op 40 MHz.':best.c?'Druk: zet de breedte op 40 MHz.':'Breedte 80 MHz kan.'}</p>`)}
   if(!r.length){o.className='out';o.textContent='Vul de kanalen in die je ziet.';return}
   o.className='out ok';o.innerHTML=r.join('')}
+let adv=[];
 try{const d=JSON.parse(localStorage.getItem(K));if(d){$('kk24').value=d[0]||'';$('kk5').value=d[1]||''}}catch{}
 ['kk24','kk5'].forEach(i=>$(i).addEventListener('input',kanaal));kanaal();
+$('kkNaar').addEventListener('click',()=>{if(!adv.length){$('kkMsg').textContent='Vul eerst de kanalen in.';return}
+  const w=$('wWerk'),regel='Wifi-kanaal aangepast: '+adv.join(', ');const rest=w.value.split('\n').filter(l=>l.trim()&&!l.startsWith('Wifi-kanaal aangepast:'));
+  w.value=[...rest,regel].join('\n');w.dispatchEvent(new Event('input',{bubbles:true}));$('kkMsg').textContent='Staat in Klus af bij Uitgevoerde werkzaamheden.'});
 }
 </script>
 <script>
