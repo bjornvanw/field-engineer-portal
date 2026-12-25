@@ -159,6 +159,7 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
   <p class="lead">Je telefoon ziet geen VLAN-tags; die stelt de router of switch in. Zoek de provider op voor een eigen router direct op glasvezel, en noteer wat je op locatie aantreft.</p>
   <label for="vZoek">Zoek provider<input id="vZoek" autocomplete="off" placeholder="Bijv. KPN"></label>
   <div style="overflow-x:auto;margin-top:12px"><table class="vl"><thead><tr><th>Provider</th><th>Internet</th><th>Tv</th><th>Verbinding</th></tr></thead><tbody id="vRows"></tbody></table></div>
+  <p class="note" id="vMsg" aria-live="polite">Tik op een provider om de VLAN's over te nemen.</p>
   <p class="note">Bronnen: <a href="https://habbie.github.io/isp-vlans" target="_blank" rel="noopener">ISP VLAN-overzicht</a>, <a href="https://www.draytek.nl/storage/Internettoegang-3.0.pdf" target="_blank" rel="noopener">DrayTek Internettoegang</a> en de Freedom-community, gecontroleerd 25-12-2026. Ziggo werkt via coax zonder VLAN voor de klant. Kan per netwerk of product verschillen: check bij twijfel de provider.</p>
   <h3>Op deze locatie</h3>
   <div class="grid">
@@ -386,8 +387,13 @@ $('wDos').addEventListener('click',()=>kopie(window.__dos,'Gekopieerd. Plak het 
 $('wReset').addEventListener('click',()=>{['wMeld','wWerk','wLicht','wMat','wRes','wTijd','wMeet','wVolg'].forEach(f=>{delete S[f];$(f).value=''});save();render();$('wMsg').textContent='Klusvelden leeg gemaakt. Metingen staan nog bij Speedtest.'});
 /* vlan */
 const VL=[['KPN','6','4','PPPoE (internet), DHCP (tv)'],['Odido (T-Mobile)','300','640, per product','DHCP'],['Delta Fiber','100','101','DHCP'],['Caiway Fiber','100','101','DHCP'],['Tweak','34','4','DHCP'],['Online.nl (DFN)','248','','DHCP'],['Solcon','glasvezel ongetagd, VDSL 6','188 (op Delta-netwerk)','DHCP (glasvezel), PPPoE (VDSL)'],['Freedom (KPN-netwerk)','6','4','PPPoE, MTU 1508 op VLAN 6'],['Freedom (Glasvezel Helmond)','426','424','DHCP'],['Fiber.nl','2','','PPPoE (gegevens van provider)'],['Weserve','161','','DHCP'],['Kabel Noord','2009','','DHCP'],['SVK','3000','','DHCP']];
-function vl(){const q=$('vZoek').value.trim().toLowerCase();$('vRows').innerHTML=VL.filter(r=>!q||r[0].toLowerCase().includes(q)).map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]||'–'}</td><td>${r[2]||'–'}</td><td>${r[3]}</td></tr>`).join('')||'<tr><td colspan="4">Niet in de lijst. Check de site van de provider.</td></tr>';}
+function vl(){const q=$('vZoek').value.trim().toLowerCase();$('vRows').innerHTML=VL.filter(r=>!q||r[0].toLowerCase().includes(q)).map(r=>`<tr data-p="${VL.indexOf(r)}" style="cursor:pointer" title="Tik om over te nemen"><td><b>${r[0]}</b></td><td>${r[1]||'–'}</td><td>${r[2]||'–'}</td><td>${r[3]}</td></tr>`).join('')||'<tr><td colspan="4">Niet in de lijst. Check de site van de provider.</td></tr>';}
 vl();render();
+$('vRows').addEventListener('click',e=>{const tr=e.target.closest('tr[data-p]');if(!tr)return;const r=VL[+tr.dataset.p];
+  const num=x=>(String(x).match(/^\d+/)||[''])[0];
+  const kort=x=>num(x)||String(x||'').split(',')[0].replace('glasvezel ','').trim();
+  [['vInt',kort(r[1])],['vTv',kort(r[2])]].forEach(([id,v])=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))});
+  $('vMsg').textContent=`${r[0]} overgenomen: internet ${kort(r[1])||'–'}, tv ${kort(r[2])||'–'}.`});
 addEventListener('claude:export',e=>e.detail.setRows('#vRows',VL.map(r=>({Provider:r[0],Internet:r[1],Tv:r[2],Verbinding:r[3]}))));
 }
 </script>
