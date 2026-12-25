@@ -149,6 +149,7 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
 .mat{width:100%;border-collapse:collapse;font-size:14px}.mat td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}.mat td:first-child{font-weight:800;width:3.2em;text-align:right;padding-right:10px}.mat small{color:var(--mute)}
 @media (max-width:999px){#matCard{order:7}}
 @media print{#matCard{display:none!important}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}.chips button{font:inherit;font-size:13px;padding:6px 10px;min-height:32px;border-radius:16px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -207,6 +208,7 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
       <h2><span id="eTitle">Groep</span></h2>
       <div class="f2">
         <label class="full" for="eLab">Naam<input id="eLab" autocomplete="off" placeholder="Bijv. Wcd keuken, wasmachine"></label>
+        <div class="full chips" id="eChips" aria-label="Snel kiezen"></div>
         <label for="eType">Type<select id="eType"></select></label>
         <label for="eMm" id="eMmL">Kabel naar de groep<select id="eMm"></select></label>
         <label for="eKar" id="eKarL">Karakteristiek<select id="eKar"></select></label>
@@ -506,7 +508,7 @@ function draw(){normalize();number();
   window.__txt=[`Groepenverklaring ${S.klant||''} (${f3?'3×':'1×'}${S.hz} A)`,...gr.map(i=>`${i._nr}. ${i.l||'-'} | ${kort(i)}${isAbb()?' ('+abb(i)+')':''} | ${fmm(i.mm)} mm² | ${aard(i)}${f3?' | '+phases(i.id).join('+'):''}`)].join('\n');
   /* panelen */
   const it=!wiring&&item(sel);$('edit').hidden=!it;
-  if(it){const t=T[it.t];$('eTitle').textContent=it._nr?`Groep ${it._nr}`:cap(naam(it.id));$('eLab').value=it.l||'';$('eType').value=it.t;
+  if(it){const t=T[it.t];$('eTitle').textContent=it._nr?`Groep ${it._nr}`:cap(naam(it.id));$('eLab').value=it.l||'';$('eType').value=it.t;try{chips()}catch(e){}
     $('eMmL').hidden=!t.In;$('eMm').value=it.mm;const gk=t.kind==='grp'||t.kind==='ala';
     $('eKarL').hidden=!gk;$('eTypL').hidden=t.kind!=='als';$('eIdnL').hidden=t.kind!=='als';$('eInL').hidden=!(gk||t.kind==='als'||t.kind==='hs');
     const ins=gk?INS:t.kind==='als'?ALSIN:HSIN;$('eIn').innerHTML=ins.map(a=>`<option value="${a}">${a} A</option>`).join('');
@@ -693,6 +695,11 @@ $('kamAuto').addEventListener('click',()=>{snap();S.kams=[];autoKams();draw();to
 $('mPlace').addEventListener('click',()=>setMode('place'));$('mWire').addEventListener('click',()=>setMode('wire'));
 
 /* ---------- bewerken ---------- */
+const NAMEN=['Verlichting beneden','Verlichting boven','Wcd woonkamer','Wcd keuken','Wcd slaapkamers','Wcd badkamer','Wasmachine','Droger','Vaatwasser','Oven','Magnetron','Koelkast','Kookplaat','Laadpaal','Warmtepomp','Boiler','Cv-ketel','Zonnepanelen','Buiten','Schuur','Zolder','Netwerk/meterkast'];
+function chips(){const el=$('eChips');if(!el)return;const it=item(sel);if(!it||!['grp','ala'].includes(T[it.t].kind)){el.innerHTML='';return}
+  const gebruikt=new Set(all().map(i=>(i.l||'').toLowerCase()));
+  el.innerHTML=NAMEN.filter(n=>!gebruikt.has(n.toLowerCase())).slice(0,10).map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')}
+$('eChips').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;const l=$('eLab');l.value=b.dataset.n;l.dispatchEvent(new Event('input',{bubbles:true}));chips()});
 $('eLab').addEventListener('input',e=>{const it=item(sel);if(!it)return;it.l=e.target.value;save();clearTimeout(window.__d);window.__d=setTimeout(()=>{const f=document.activeElement===$('eLab');draw();if(f)$('eLab').focus()},500)});
 $('eType').addEventListener('change',e=>{const id=sel,nt=e.target.value;const r=sim(()=>{const it=item(id),l=loc(id),rail=S.rails[l[0]];const ext=T[nt].te-T[it.t].te;
     if(used(rail)+ext>rail.te)return{bad:`Past niet: ${T[nt].n} is ${T[nt].te} modules breed en rij ${l[0]+1} is vol.`};it.t=nt;if(T[nt].In&&!it.mm)it.mm=2.5;if(T[nt].In)it.In=T[nt].In;initProps(it);number();
