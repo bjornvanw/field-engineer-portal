@@ -87,6 +87,7 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
 #wbTxt{margin:0;padding:16px 18px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
 .vl{width:100%}.vl td,.vl th{text-align:left}
 @media(max-width:600px){.vl{font-size:14px}}
+.uitleg dd{font-weight:400}.uitleg dt{font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -239,11 +240,23 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
   <ol>
     <li>Open het adres in Safari.</li>
     <li>Tik op het deel-icoon en kies <b>Zet op beginscherm</b>. Je krijgt een eigen icoon, net als een app.</li>
-    <li>Wat je invult en je metingen blijven op je telefoon bewaard tot je op Nieuwe meting tikt.</li>
-    <li>Eén keer geopend met bereik, dan opent de portal ook in een kelder zonder bereik. Alleen de speedtest heeft internet nodig.</li>
+    <li>Doe hetzelfde voor de <a href="meterkast.html">Meterkast-app</a>. Die krijgt een eigen icoon (MK).</li>
+    <li>Wat je invult en je metingen blijven alleen op je telefoon bewaard, tot je op Nieuwe meting of Nieuwe klus tikt.</li>
+    <li>Eén keer geopend met bereik, dan opent alles ook in een kelder zonder bereik. Alleen de speedtest en het ophalen van je IP hebben internet nodig.</li>
   </ol>
+  <h3>Wat staat waar</h3>
+  <dl class="kv uitleg">
+    <dt>Speedtest</dt><dd>3 rondes op 5 en 2,4 GHz, advies van Mo en wifi-kanaal kiezen. Delen of kopiëren voor de werkbon.</dd>
+    <dt>Mijn IP</dt><dd>Publiek IP en CGNAT-check, lokaal IP en subnet zelf invullen.</dd>
+    <dt>VLAN</dt><dd>VLAN's per provider. Tik op een provider om ze over te nemen.</dd>
+    <dt>Kabeltest</dt><dd>Uitslag van de UT685B met uitleg bij lengte, wiremap en PoE.</dd>
+    <dt>Glasvezel</dt><dd>Lichtniveau beoordelen en het dempingsbudget van de route.</dd>
+    <dt>Klus af</dt><dd>Alles samen als werkbontekst. Kopiëren of delen, en zelf in OutSmart plakken.</dd>
+    <dt>Meterkast ↗</dt><dd>Groepenkast indelen en bedraden met NEN 1010-controle, groepenverklaring, labels en materiaallijst.</dd>
+  </dl>
   <h3>Hoe de meting werkt</h3>
   <p>De portal meet tegen het dichtstbijzijnde datacenter van Cloudflare, met dezelfde meetmethode als <a href="https://speed.cloudflare.com" target="_blank" rel="noopener">speed.cloudflare.com</a>. Speedtest.net en Speedtest.nl laten zich niet vanuit een andere pagina starten, daarom meet de portal zelf.</p>
+  <p class="note">Werkt iets anders dan je verwacht, of mis je een tool? Zeg het in de chat, dan pakt Thijs het op.</p>
 </section>
 </main>
 <script>
