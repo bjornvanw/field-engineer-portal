@@ -145,7 +145,7 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
   <p class="lead">Een webpagina mag je lokale IP niet uitlezen, dus typ het over. Op de iPhone: Instellingen → Wifi → tik op ⓘ naast het netwerk.</p>
   <div class="grid">
     <label for="ipA">IP-adres<input id="ipA" inputmode="decimal" autocomplete="off" placeholder="192.168.1.23"></label>
-    <label for="ipM">Subnetmasker<input id="ipM" inputmode="decimal" autocomplete="off" placeholder="255.255.255.0"></label>
+    <label for="ipM">Subnetmasker<input id="ipM" inputmode="decimal" autocomplete="off" placeholder="255.255.255.0 of /24"></label>
     <label for="ipR">Router (gateway)<input id="ipR" inputmode="decimal" autocomplete="off" placeholder="192.168.1.1"></label>
     <label for="ipP">Publiek IP<input id="ipP" inputmode="decimal" autocomplete="off" placeholder="Wordt opgehaald"></label>
   </div>
@@ -286,9 +286,10 @@ const toIp=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
 const prefix=m=>{let c=0,seen0=false;for(let i=31;i>=0;i--){const b=(m>>>i)&1;if(b){if(seen0)return null;c++}else seen0=true}return c};
 const inR=(n,a,b)=>n>=toN(a)&&n<=toN(b);
 
-function ipInfo(){const a=toN(S.ipA||''),m=toN(S.ipM||''),r=toN(S.ipR||''),p=toN(S.ipP||'');
+const maskN=x=>{const t=String(x||'').trim().replace(/^\//,'');if(/^\d{1,2}$/.test(t)&&+t<=32)return +t?(0xFFFFFFFF<<(32-+t))>>>0:0;return toN(t)};
+function ipInfo(){const ac=String(S.ipA||'').trim().match(/^(.+)\/(\d{1,2})$/);const a=toN(ac?ac[1]:S.ipA||''),m=ac&&!String(S.ipM||'').trim()?maskN(ac[2]):maskN(S.ipM||''),r=toN(S.ipR||''),p=toN(S.ipP||'');
   if(a==null&&p==null)return null;const o={rows:[],warn:[]};
-  if(a!=null){o.rows.push(['IP-adres',S.ipA]);
+  if(a!=null){o.rows.push(['IP-adres',ac?ac[1]:S.ipA]);if(m!=null)o.rows.push(['Masker',toIp(m)]);
     if(m!=null){const pf=prefix(m);if(pf==null){o.warn.push('Subnetmasker klopt niet.')}else{
       const net=(a&m)>>>0,bc=(net|(~m>>>0))>>>0;o.rows.push(['Subnet',toIp(net)+'/'+pf],['Bereik',pf>=31?`${toIp(net)} – ${toIp(bc)}`:`${toIp(net+1)} – ${toIp(bc-1)}`],['Adressen',nl(pf>=31?2**(32-pf):2**(32-pf)-2)]);
       if(r!=null){o.rows.push(['Router',S.ipR]);if(((r&m)>>>0)!==net)o.warn.push('De router valt buiten dit subnet: verkeerd masker of vast IP?')}}}
