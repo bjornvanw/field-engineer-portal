@@ -536,8 +536,15 @@ function uitleg(){const v=parseFloat(String($('kPoe').value).replace(',','.')),L
   if(!isNaN(L)){if(L>100){t.push(`${L} m is langer dan de 100 m die Ethernet toestaat: verwacht linkproblemen of terugval naar 100 Mbit/s.`);c=c==='bad'?c:'warn'}
     else if(L>90)t.push(`${L} m: dicht tegen de grens van 100 m (90 m vast + patchkabels).`)}
   if(/Open|Kortsluiting|Gekruist/.test(map)){t.push(`Wiremap: ${map.toLowerCase()}. Kijk op de UT685B naar de afstand van de fout en controleer daar connector of las.`);c='bad'}
+  const F=parseFloat(String($('kFout').value).replace(',','.'));
+  if(!isNaN(F)&&F>=0){const tot=!isNaN(L)&&L>0?L:null;
+    if(tot&&F>tot+1)t.push(`De fout op ${F} m ligt voorbij de gemeten lengte van ${tot} m: meet de lengte opnieuw, of de kabel is daar al onderbroken.`);
+    else if(F<=3)t.push(`Fout op ${F} m: vlak bij de tester. Kijk eerst naar je eigen patchkabel en de connector waar je op meet.`);
+    else if(tot&&tot-F<=3)t.push(`Fout op ${F} m van ${tot} m: aan de andere kant. Controleer de wandcontactdoos of de connector aan het einde.`);
+    else t.push(`Fout op ${F} m${tot?` van ${tot} m`:''}: ergens in de kabel. Denk aan een koppelstuk, inbouwdoos, knik of beschadiging op die afstand; meet ook vanaf de andere kant om de plek te bevestigen.`);
+    if(c!=='bad')c='warn'}
   o.hidden=!t.length;o.className='out '+c;o.innerHTML=t.map(x=>'<p style="margin:4px 0">'+x.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))+'</p>').join('');}
-['kPoe','kLen','kMap'].forEach(i=>$(i).addEventListener('input',uitleg));$('kMap').addEventListener('change',uitleg);uitleg();
+['kPoe','kLen','kMap','kFout'].forEach(i=>$(i).addEventListener('input',uitleg));$('kMap').addEventListener('change',uitleg);uitleg();
 }
 </script>
 <script>
