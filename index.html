@@ -256,6 +256,7 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
   </dl>
   <h3>Hoe de meting werkt</h3>
   <p>De portal meet tegen het dichtstbijzijnde datacenter van Cloudflare, met dezelfde meetmethode als <a href="https://speed.cloudflare.com" target="_blank" rel="noopener">speed.cloudflare.com</a>. Speedtest.net en Speedtest.nl laten zich niet vanuit een andere pagina starten, daarom meet de portal zelf.</p>
+  <div class="out" id="offStat">Offline-status wordt gecontroleerd…</div>
   <p class="note">Werkt iets anders dan je verwacht, of mis je een tool? Zeg het in de chat, dan pakt Thijs het op.</p>
 </section>
 </main>
@@ -474,6 +475,19 @@ BF.forEach(i=>$(i).addEventListener('input',budget));$('bSplit').addEventListene
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script>
+{
+const el=document.getElementById('offStat');
+async function offline(){if(!el)return;
+  if(!('caches' in window)||!('serviceWorker' in navigator)){el.className='out warn';el.textContent='Deze browser kan de portal niet offline bewaren.';return}
+  try{const k=(await caches.keys()).filter(x=>x.startsWith('fe-portal-')).sort().pop();
+    if(k){const c=await caches.open(k),mk=await c.match('./meterkast.html');el.className='out ok';el.textContent=`Offline klaar (${k.replace('fe-portal-','versie ')}). De portal${mk?' en de Meterkast-app openen':' opent'} ook zonder bereik.`}
+    else{el.className='out warn';el.textContent='Nog niet offline bewaard. Open de portal één keer met bereik en kom dan terug.'}}
+  catch{el.className='out warn';el.textContent='Offline-status onbekend.'}}
+offline();addEventListener('hashchange',()=>{if(location.hash==='#onderweg')offline()});
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',offline);
+}
+</script>
 <script>
 {
 /* Publiek IP automatisch ophalen (ipify, geen account nodig) */
