@@ -23,3 +23,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tools/smoke.cjs
       - run: node tools/regels.cjs
+      - run: node tools/portal.cjs

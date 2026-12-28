@@ -27,6 +27,7 @@ Bij elke push draait de workflow **Controle**:
 - `node tools/check.mjs`: syntax van alle scripts, de manifests en de cachelijst van de service worker;
 - `node tools/smoke.cjs`: opent alle tabs en de Meterkast-app in headless Chromium;
 - `node tools/regels.cjs`: test de NEN 1010-regels van de Meterkast-app.
+- `node tools/portal.cjs`: test de rekenhulpen (glasvezel, dempingsbudget, wifi-kanaal, IP, kabeltest, VLAN).
 
 Verhoog bij elke release de cachenaam in `sw.js`.
 
