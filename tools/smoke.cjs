@@ -5,7 +5,7 @@ const path = require('path');
 
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({viewport: {width: 390, height: 844}});
+  const p = await b.newPage({viewport: {width: 375, height: 812}});
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
@@ -14,10 +14,17 @@ const path = require('path');
     await p.goto(base + 'index.html#' + t);
     await p.waitForTimeout(150);
     if (!await p.isVisible('#' + t)) errs.push(`tab ${t} niet zichtbaar`);
+    const sw = await p.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > 375) errs.push(`tab ${t} is breder dan een iPhone-scherm (${sw} px)`);
   }
   await p.goto(base + 'meterkast.html');
   await p.waitForTimeout(400);
   if (!(await p.$$('.m')).length) errs.push('meterkast: geen modules getekend');
+  const mw = await p.evaluate(() => document.documentElement.scrollWidth);
+  if (mw > 375) errs.push(`meterkast is breder dan een iPhone-scherm (${mw} px)`);
+  const krap = await p.evaluate(() => [...document.querySelectorAll('.bar button, .bar a')]
+    .filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()));
+  if (krap.length) errs.push('meterkast: tekst past niet in knop: ' + krap.join(', '));
   await b.close();
   if (errs.length) {
     console.error('FOUT\n' + errs.join('\n'));
