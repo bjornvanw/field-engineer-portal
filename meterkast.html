@@ -187,6 +187,8 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
         <label class="full" for="mkLijst">Opgeslagen kasten (alleen op deze telefoon)<select id="mkLijst"></select></label>
       </div>
       <div class="row" style="margin-top:8px"><button id="mkSave" type="button">Opslaan</button><button id="mkOpen" type="button">Openen</button><button id="mkDel" type="button" class="ghost danger">Verwijderen</button></div>
+      <div class="row" style="margin-top:8px"><button id="mkLink" type="button">Link naar deze kast</button></div>
+      <p class="note" id="mkLinkMsg" aria-live="polite">Met de link open je deze kast op een ander toestel of stuur je hem naar een collega. De kast zit in de link zelf, er wordt niets online bewaard.</p>
     </section>
     <section class="card" id="palCard">
       <h2>Componenten</h2>
@@ -783,12 +785,21 @@ function voorbeeld(){S={v:3,klant:'',fase:'3',hz:25,merk:'alg',serie:'S200',kams
   {k:0,r:0,te:W,items:[mk('hs4'),mk('ovs4'),mk('ala16','Cv-ketel'),mk('ala16','Rookmelders')]},
   {k:0,r:1,te:W,items:[mk('als2'),mk('b16','Verlichting'),mk('b16','Wcd woonkamer'),mk('b16','Wcd keuken'),mk('b16','Vaatwasser'),mk('als2'),mk('b16','Verlichting boven'),mk('b16','Wcd boven'),mk('b16','Wcd zolder'),mk('b16','Wcd slaapkamers')]},
   {k:0,r:2,te:W,items:[mk('als4'),mk('kook','Inductie'),mk('b16','Wasmachine'),mk('b16','Droger')]}],wires:[]};autowire();autoKams();balance()}
+let uitLink=false;
+if(location.hash.startsWith('#k=')){try{const b=location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/');
+  const j=JSON.parse(decodeURIComponent(escape(atob(b))));if(j&&j.v===3&&Array.isArray(j.rails)){if(S)snap();S=j;uitLink=true}}catch(e){}
+  history.replaceState(null,'',location.pathname)}
 if(!S||!Array.isArray(S.rails))voorbeeld();
 else{S.rails.forEach((r,i)=>{if(r.k===undefined){r.k=0;r.r=i}});if(!S.wires)S.wires=[];if(!S.kams){S.kams=[];if(S.kam!==false)autoKams()}delete S.kam}
 all().forEach(initProps);S.merk=S.merk||'alg';S.serie=S.serie||'S200';
 $('mkKlant').value=S.klant||'';$('mkFase').value=S.fase;fillHz();$('mkMerk').value=S.merk;$('mkSerie').value=S.serie;$('mkSerieL').hidden=S.merk!=='abb';fillPal();
 $('mkKast').value=nR();
 draw();
+if(uitLink){save();toast('ok','Kast uit de link geopend.'+(hist.length?' Met Terug ga je naar je vorige kast.':''))}
+$('mkLink').addEventListener('click',async()=>{const b=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const url=location.origin+location.pathname+'#k='+b,m=$('mkLinkMsg');
+  if(navigator.share){try{await navigator.share({title:'Meterkast'+(S.klant?' '+S.klant:''),url});m.textContent='Gedeeld.';return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);m.textContent=`Link gekopieerd (${Math.round(url.length/100)/10} kB).`}catch{m.textContent='Kopiëren lukt hier niet.'}});
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
