@@ -748,7 +748,10 @@ $('mkSave').addEventListener('click',()=>{const naam=(S.klant||'').trim();if(!na
   fillLijst(naam);toast('ok',`${nieuw?'Opgeslagen':'Bijgewerkt'}: ${naam}.`)});
 $('mkOpen').addEventListener('click',()=>{const k=$('mkLijst').value,L=lijst();if(!k||!L[k])return toast('warn','Kies eerst een opgeslagen kast.');snap();S=JSON.parse(JSON.stringify(L[k].s));sel=null;pend=null;
   $('mkKlant').value=S.klant||'';$('mkFase').value=S.fase;fillHz();$('mkMerk').value=S.merk||'alg';$('mkSerie').value=S.serie||'S200';$('mkSerieL').hidden=S.merk!=='abb';$('mkKast').value=nR();fillPal();draw();toast('ok',`Geopend: ${k}. Met Terug ga je naar de vorige kast.`)});
-$('mkDel').addEventListener('click',()=>{const k=$('mkLijst').value,L=lijst();if(!k||!L[k])return;delete L[k];localStorage.setItem(LKEY,JSON.stringify(L));fillLijst();toast('ok',`${k} verwijderd van deze telefoon.`)});
+let delT=null;
+$('mkDel').addEventListener('click',()=>{const k=$('mkLijst').value,L=lijst(),btn=$('mkDel');if(!k||!L[k])return;
+  if(btn.dataset.zeker!==k){btn.dataset.zeker=k;btn.textContent='Zeker? Tik nog eens';clearTimeout(delT);delT=setTimeout(()=>{delete btn.dataset.zeker;btn.textContent='Verwijderen'},4000);return}
+  clearTimeout(delT);delete btn.dataset.zeker;btn.textContent='Verwijderen';delete L[k];localStorage.setItem(LKEY,JSON.stringify(L));fillLijst();toast('ok',`${k} verwijderd van deze telefoon.`)});
 fillLijst();
 $('print').addEventListener('click',()=>{sel=null;wsel=null;pend=null;draw();setTimeout(()=>print(),150)});
 addEventListener('beforeprint',()=>{draw();drawWires()});addEventListener('afterprint',()=>{draw()});
