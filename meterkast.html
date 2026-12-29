@@ -502,7 +502,7 @@ function draw(){normalize();number();
     <svg id="wb" aria-hidden="true"></svg><svg id="wt" aria-hidden="true"></svg>`;
   /* status */
   const nb=C.list.filter(x=>x[0]==='bad').length,nw=C.list.filter(x=>x[0]==='warn').length;
-  const st=$('stat');st.className='pill'+(nb?' bad':nw?' warn':'');st.querySelector('span').textContent=nb?`${nb} fout${nb>1?'en':''}`:nw?`${nw} aandachtspunt${nw>1?'en':''}`:'In orde';
+  const st=$('stat');st.className='pill'+(nb?' bad':nw?' warn':'');st.querySelector('span').textContent=nb?`${nb} fout${nb>1?'en':''}`:nw?`${nw} aandachtspunt${nw>1?'en':''}`:'In orde';st.setAttribute('aria-label','Controle: '+st.querySelector('span').textContent);st.title=st.getAttribute('aria-label');
   $('balRow').hidden=S.fase!=='3';
   $('chk').innerHTML=C.list.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
   /* verklaring */
