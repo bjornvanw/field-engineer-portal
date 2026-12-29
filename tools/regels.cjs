@@ -66,11 +66,28 @@ const path = require('path');
   await p.waitForTimeout(400);
   if (!/Adereindhuls/.test(await p.evaluate(() => window.__mat || ''))) fout.push('materiaallijst zonder adereindhulzen');
 
+  // 5. Kast delen als link: een nieuw toestel opent precies dezelfde kast.
+  await p.addInitScript(() => { navigator.share = async d => { window.__shared = d; }; });
+  await p.reload(); await p.waitForTimeout(400);
+  await p.selectOption('#mkTpl', 'w3lp'); await p.waitForTimeout(300);
+  await p.click('#mkLink'); await p.waitForTimeout(100);
+  const link = (await p.evaluate(() => window.__shared || {})).url;
+  const orig = JSON.stringify(await st());
+  if (!link) fout.push('link: geen link gemaakt');
+  else {
+    const c2 = await b.newContext(); const p2 = await c2.newPage();
+    p2.on('pageerror', e => errs.push(e.message));
+    await p2.goto(link); await p2.waitForTimeout(500);
+    const kopie = JSON.stringify(await p2.evaluate(() => JSON.parse(localStorage.getItem('fe-meterkast-v3'))));
+    if (kopie !== orig) fout.push('link: kast op nieuw toestel wijkt af');
+    await c2.close();
+  }
+
   await b.close();
   const alles = [...errs.map(e => 'JS-fout: ' + e), ...fout];
   if (alles.length) {
     console.error('FOUT\n' + alles.join('\n'));
     process.exit(1);
   }
-  console.log('Meterkast-regels in orde: sjablonen, max 4 groepen per aardlek, hoofdschakelaar, materiaallijst');
+  console.log('Meterkast-regels in orde: sjablonen, max 4 groepen per aardlek, hoofdschakelaar, materiaallijst, delen als link');
 })();
