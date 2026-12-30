@@ -9,32 +9,35 @@
 <link rel="apple-touch-icon" href="icon-mk-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Meterkast">
-<meta name="theme-color" content="#101418">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0d1115);--panel:light-dark(#ffffff,#161c22);--ink:light-dark(#111418,#eef1f4);--mute:light-dark(#5f6b76,#9aa5af);--line:light-dark(#e2e5e9,#262e36);--soft:light-dark(#f5f6f8,#1c242b);--acc:#ff6a00;--ok:light-dark(#0a8a4a,#3ddc84);--warn:light-dark(#b86e00,#ffb020);--bad:light-dark(#c62828,#ff6b6b);--r:14px}
+:root{color-scheme:light;--bg:#eaf4fd;--panel:#ffffff;--ink:#0f2338;--mute:#557089;--line:#d6e6f5;--soft:#f4f9fe;--sky2:#d3e8fa;--navy:#0b3d7a;--navy2:#082c59;--acc:#1f6fd1;--ok:#0a8a4a;--warn:#b86e00;--bad:#c62828;--r:16px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-header{background:#101418;color:#fff;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,4vw) 12px}
-header h1{font-size:clamp(24px,5vw,34px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
-header p{margin:2px 0 0;color:#aab4bd;font-size:14px;font-weight:600}
+header{background:#fff;color:var(--ink);padding:max(12px,env(safe-area-inset-top,0px)) max(16px,4vw) 10px;display:flex;align-items:center;gap:10px}
+header .logo{flex:none;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#4aa3ee,var(--navy));display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+header h1{font-size:19px;line-height:1.1;margin:0;font-weight:800;color:var(--navy2)}
+header p{margin:1px 0 0;color:var(--mute);font-size:13px;font-weight:600}
+@media (max-width:600px){header p{display:none}}
+header a.terug{margin-left:auto;font-weight:700;color:var(--navy);text-decoration:none;font-size:14px;white-space:nowrap}
 /* werkbalk */
-.bar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:8px max(12px,4vw);display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.bar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:8px max(12px,4vw);display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
 .bar #undo{min-height:38px;padding:6px 10px;white-space:nowrap}
-.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px}
-.seg button{border:0;background:transparent;min-height:38px;padding:6px 12px;border-radius:9px;font-weight:800;color:var(--mute)}
-.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--sky2);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;min-height:38px;padding:6px 12px;border-radius:999px;font-weight:800;color:var(--navy)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(11,61,122,.25)}
 .seg button{white-space:nowrap;flex:none}
 @media (max-width:440px){.bar{gap:4px;padding:8px 8px}.seg button{padding:6px 8px;font-size:14px}#stat span{display:none}#stat{padding:0 10px;min-width:34px;justify-content:center}#undo{padding:0 10px;font-size:14px}}
 .pill{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;border-radius:999px;font-weight:800;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
 .pill i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
 .pill.bad i{background:var(--bad)}.pill.warn i{background:var(--warn)}
 .sp{flex:1}
-button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button.go{background:var(--acc);border-color:var(--acc);color:#101418}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--sky2);background:#fff;color:var(--navy);cursor:pointer}
+button.go{background:var(--navy);border-color:var(--navy);color:#fff}
 button.ghost{background:transparent}
 button.danger{color:var(--bad)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -125,7 +128,7 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
 .chk .ok{border-color:var(--ok)}.chk .warn{border-color:var(--warn)}.chk .bad{border-color:var(--bad)}
 /* verklaring */
 #verkl{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
-#verkl .top{background:#101418;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+#verkl .top{background:var(--navy);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 #verkl .top b{font-size:16px}#verkl .top span{font-size:13px;color:#c4ccd3;font-weight:700}
 #verkl table{width:100%;border-collapse:collapse;font-size:13px}
 #verkl th,#verkl td{text-align:left;padding:5px 7px;white-space:nowrap;border-bottom:1px solid var(--line);vertical-align:top}
@@ -156,8 +159,8 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
 </head>
 <body>
 <header>
-  <h1>Meterkast indelen</h1>
-  <p>Plaats, bedraad en controleer een groepenkast volgens NEN 1010</p>
+  <div class="logo" aria-hidden="true">MK</div><div><h1>Meterkast indelen</h1>
+  <p>Plaatsen, bedraden en controleren volgens NEN 1010</p></div><a class="terug" href="./">Portal</a>
 </header>
 <div class="bar">
   <div class="seg" role="group" aria-label="Modus">
@@ -586,7 +589,7 @@ function drawWires(){const wb=$('wb'),wt=$('wt');if(!wb)return;const k=$('kast')
   kamRuns().forEach(r=>{front+=kamSvg(r.items,r.f3,false)});
   (S.kams||[]).forEach(k=>{if(!kamInfo(k).bad)return;const sp=kamSpan(k);if(sp)front+=kamSvg(sp.items,k.p===3,true)});
   window.__kamSvg=kamSvg;
-  wb.innerHTML=back;wt.innerHTML=DEFS+front+'<g id="kprev"></g><path id="tmp" fill="none" stroke="#ff6a00" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>';
+  wb.innerHTML=back;wt.innerHTML=DEFS+front+'<g id="kprev"></g><path id="tmp" fill="none" stroke="#1f6fd1" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>';
   $('wleg').innerHTML=`<span style="--c:#141414">fase${S.fase==='3'?' (L1, L2, L3)':''}</span><span style="--c:#1d5bd8">nul</span><span style="--c:#ffd400">adereindhuls</span><span style="--c:#8b9198">kamrail</span>`}
 /* materiaallijst: componenten, kamrails, afdekstrips en adereindhulzen */
 function drawMat(){const m=new Map(),add=(k,sub,n=1)=>{const o=m.get(k)||{n:0,sub};o.n+=n;m.set(k,o)};
