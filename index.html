@@ -113,8 +113,8 @@ section>h2:not(:first-child){margin:28px calc(-1*max(16px,3vw)) 6px!important;pa
   <h2>Snelheidsmeting</h2>
   <p class="lead">Tik op Start test. De portal meet drie keer ping, download en upload, eerst op 5 GHz en daarna op 2,4 GHz. Het rapport zet beide banden naast elkaar.</p>
   <div class="grid">
-    <label for="kl">Klant of adres<input id="kl" autocomplete="off" placeholder="Straat en nummer"></label>
-    <label for="plek">Plek in het pand<input id="plek" autocomplete="off" placeholder="Bijv. meterkast"></label>
+    <label for="kl">Klant of adres<input id="kl" autocomplete="off" placeholder="Adres"></label>
+    <label for="plek">Plek in het pand<input id="plek" autocomplete="off" placeholder="Meterkast"></label>
     <label for="via">Meten op<select id="via"><option value="Wifi 5 en 2,4 GHz">Wifi 5 + 2,4</option><option>Kabel</option><option value="Alleen huidige wifi">Huidige wifi</option></select></label>
     <label for="abo">Abonnement (Mbit/s)<input id="abo" type="number" min="0" inputmode="numeric" placeholder="Bijv. 1000"></label>
   </div>
@@ -157,9 +157,9 @@ section>h2:not(:first-child){margin:28px calc(-1*max(16px,3vw)) 6px!important;pa
   <p class="lead">Een webpagina mag je lokale IP niet uitlezen, dus typ het over. Op de iPhone: Instellingen → Wifi → tik op ⓘ naast het netwerk.</p>
   <div class="grid">
     <label for="ipA">IP-adres<input id="ipA" inputmode="decimal" autocomplete="off" placeholder="192.168.1.23"></label>
-    <label for="ipM">Masker (of /24)<input id="ipM" inputmode="decimal" autocomplete="off" placeholder="255.255.255.0"></label>
+    <label for="ipM">Masker (of /24)<input id="ipM" inputmode="decimal" autocomplete="off" placeholder="Bijv. /24"></label>
     <label for="ipR">Router (gateway)<input id="ipR" inputmode="decimal" autocomplete="off" placeholder="192.168.1.1"></label>
-    <label for="ipP">Publiek IP<input id="ipP" inputmode="decimal" autocomplete="off" placeholder="Wordt opgehaald"></label>
+    <label for="ipP">Publiek IP<input id="ipP" inputmode="decimal" autocomplete="off" placeholder="Ophalen…"></label>
   </div>
   <div class="acts"><button id="ipFetch" class="btn go" type="button">Publiek IP ophalen</button><a class="btn" href="https://ipinfo.io/what-is-my-ip" target="_blank" rel="noopener">Op ipinfo.io kijken</a></div>
   <p class="note" id="ipFetchMsg" role="status"></p>
@@ -178,7 +178,7 @@ section>h2:not(:first-child){margin:28px calc(-1*max(16px,3vw)) 6px!important;pa
   <div class="grid">
     <label for="vInt">Internet-VLAN<input id="vInt" inputmode="numeric" autocomplete="off"></label>
     <label for="vTv">Tv-VLAN<input id="vTv" inputmode="numeric" autocomplete="off"></label>
-    <label for="vOv">Overige VLAN's<input id="vOv" autocomplete="off" placeholder="Bijv. 30 camera's"></label>
+    <label for="vOv">Overige VLAN's<input id="vOv" autocomplete="off" placeholder="Bijv. 30 cam"></label>
     <label for="vPoort">Switchpoort<input id="vPoort" autocomplete="off" placeholder="Bijv. sw1 p12"></label>
   </div>
   <p class="note">Wil je VLAN, switchpoort en DHCP-adres echt uitmeten, dan heb je een netwerktester met LLDP/CDP nodig, zoals een NetAlly LinkSprinter of LinkRunner. Die toont het op een app op je telefoon.</p>

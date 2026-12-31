@@ -16,6 +16,15 @@ const path = require('path');
     if (!await p.isVisible('#' + t)) errs.push(`tab ${t} niet zichtbaar`);
     const sw = await p.evaluate(() => document.documentElement.scrollWidth);
     if (sw > 375) errs.push(`tab ${t} is breder dan een iPhone-scherm (${sw} px)`);
+    const af = await p.evaluate(t => {
+      const c = document.createElement('canvas').getContext('2d');
+      return [...document.querySelectorAll('#' + t + ' input[placeholder]')].filter(i => i.offsetWidth).filter(i => {
+        const st = getComputedStyle(i); c.font = st.font;
+        const ruimte = i.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+        return c.measureText(i.placeholder).width > ruimte + 1;
+      }).map(i => i.id + ' "' + i.placeholder + '"');
+    }, t);
+    if (af.length) errs.push(`tab ${t}: placeholder afgekapt op 375 px: ` + af.join(', '));
   }
   await p.goto(base + 'meterkast.html');
   await p.waitForTimeout(400);
