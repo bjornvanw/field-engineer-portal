@@ -15,6 +15,7 @@
 <style>
 :root{color-scheme:light;--sky:#eaf4fd;--sky2:#d3e8fa;--sky3:#a9d2f5;--navy:#0b3d7a;--navy2:#082c59;--bg:#ffffff;--ink:#0f2338;--mute:#557089;--line:#d6e6f5;--card:#f4f9fe;--acc:#0b3d7a;--ok:#0a8a4a;--warn:#b86e00;--bad:#c62828;--r:16px;--sh:0 1px 2px rgba(11,61,122,.06),0 4px 16px rgba(11,61,122,.06)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--sky);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding:max(12px,env(safe-area-inset-top,0px)) 0 10px}
@@ -96,7 +97,9 @@ textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;pad
 .uitleg dd{font-weight:400}.uitleg dt{font-weight:700;color:var(--ink)}
 table th{color:var(--navy)}
 .vl tbody tr:active{background:var(--sky)}
-@media(max-width:600px){header p{display:none}h2{font-size:22px}section{border-radius:18px;padding:18px 14px 22px}.grid{gap:10px}}
+section>h2+.lead{margin-top:0}
+section>h2:not(:first-child){margin:28px calc(-1*max(16px,3vw)) 6px!important;padding:24px max(16px,3vw) 0;border-top:10px solid var(--sky)}
+@media(max-width:600px){section>h2:not(:first-child){margin:26px -14px 6px!important;padding:22px 14px 0}header p{display:none}h2{font-size:22px}section{border-radius:18px;padding:18px 14px 22px}.grid{gap:10px}}
 </style>
 </head>
 <body>
@@ -109,10 +112,10 @@ table th{color:var(--navy)}
   <h2>Snelheidsmeting</h2>
   <p class="lead">Tik op Start test. De portal meet drie keer ping, download en upload, eerst op 5 GHz en daarna op 2,4 GHz. Het rapport zet beide banden naast elkaar.</p>
   <div class="grid">
-    <label for="kl">Klant of adres<input id="kl" autocomplete="off" placeholder="Bijv. Prinsengracht 741"></label>
-    <label for="plek">Plek in het pand<input id="plek" autocomplete="off" placeholder="Bijv. meterkast, 2e verdieping"></label>
-    <label for="via">Meten op<select id="via"><option>Wifi 5 en 2,4 GHz</option><option>Kabel</option><option>Alleen huidige wifi</option></select></label>
-    <label for="abo">Abonnement (Mbit/s down)<input id="abo" type="number" min="0" inputmode="numeric" placeholder="Bijv. 1000"></label>
+    <label for="kl">Klant of adres<input id="kl" autocomplete="off" placeholder="Straat en nummer"></label>
+    <label for="plek">Plek in het pand<input id="plek" autocomplete="off" placeholder="Bijv. meterkast"></label>
+    <label for="via">Meten op<select id="via"><option value="Wifi 5 en 2,4 GHz">Wifi 5 + 2,4</option><option>Kabel</option><option value="Alleen huidige wifi">Huidige wifi</option></select></label>
+    <label for="abo">Abonnement (Mbit/s)<input id="abo" type="number" min="0" inputmode="numeric" placeholder="Bijv. 1000"></label>
   </div>
   <div class="run">
     <button id="start" class="btn go big" type="button">Start test</button>
@@ -140,8 +143,8 @@ table th{color:var(--navy)}
   <h2 style="margin-top:36px">Wifi-kanaal kiezen</h2>
   <p class="lead">Scan met WiFiman of de app van de router en vul de kanalen van de buren in, met komma's. Je krijgt het rustigste kanaal.</p>
   <div class="grid">
-    <label for="kk24">Kanalen 2,4 GHz<input id="kk24" inputmode="numeric" autocomplete="off" placeholder="Bijv. 1, 6, 6, 11, 3"></label>
-    <label for="kk5">Kanalen 5 GHz<input id="kk5" inputmode="numeric" autocomplete="off" placeholder="Bijv. 36, 36, 44, 100"></label>
+    <label for="kk24">Kanalen 2,4 GHz<input id="kk24" inputmode="numeric" autocomplete="off" placeholder="Bijv. 1, 6, 11"></label>
+    <label for="kk5">Kanalen 5 GHz<input id="kk5" inputmode="numeric" autocomplete="off" placeholder="Bijv. 36, 44"></label>
   </div>
   <div class="out" id="kkOut">Vul de kanalen in die je ziet.</div>
   <div class="row" style="margin-top:12px"><button id="kkNaar" type="button">Zet in Klus af</button> <span id="kkMsg" class="note" aria-live="polite"></span></div>
@@ -153,7 +156,7 @@ table th{color:var(--navy)}
   <p class="lead">Een webpagina mag je lokale IP niet uitlezen, dus typ het over. Op de iPhone: Instellingen → Wifi → tik op ⓘ naast het netwerk.</p>
   <div class="grid">
     <label for="ipA">IP-adres<input id="ipA" inputmode="decimal" autocomplete="off" placeholder="192.168.1.23"></label>
-    <label for="ipM">Subnetmasker<input id="ipM" inputmode="decimal" autocomplete="off" placeholder="255.255.255.0 of /24"></label>
+    <label for="ipM">Masker (of /24)<input id="ipM" inputmode="decimal" autocomplete="off" placeholder="255.255.255.0"></label>
     <label for="ipR">Router (gateway)<input id="ipR" inputmode="decimal" autocomplete="off" placeholder="192.168.1.1"></label>
     <label for="ipP">Publiek IP<input id="ipP" inputmode="decimal" autocomplete="off" placeholder="Wordt opgehaald"></label>
   </div>
@@ -323,6 +326,7 @@ function render(){
   const avg=(f,b)=>{const v=res.filter(r=>!b||r.b===b).map(r=>r[f]).filter(x=>!isNaN(x));return v.length?v.reduce((a,c)=>a+c,0)/v.length:NaN};
   const D=avg('d'),U=avg('u'),P=avg('p'),abo=parseFloat(S.abo),mx=Math.max(1,...res.map(r=>r.d||0),abo||0);
   $('rWhen').textContent=S.when||'Nog geen meting';
+  $('rap').hidden=!res.length;['share','copy'].forEach(i=>{const e=$(i);if(e)e.hidden=!res.length});
   $('rKop').innerHTML=[['Klant',S.kl],['Plek',S.plek],['Gemeten op',bands.join(' en ')||S.via],['Abonnement',abo?nl(abo)+' Mbit/s':'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   $('rN').textContent=bands.length>1?'3 rondes per band':res.length+(res.length===1?' ronde':' rondes');
   const f=(v,u,d=0)=>isNaN(v)?'–':`${nl(v,d)}<small> ${u}</small>`;
