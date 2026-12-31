@@ -16,6 +16,7 @@
 :root{color-scheme:light;--sky:#eaf4fd;--sky2:#d3e8fa;--sky3:#a9d2f5;--navy:#0b3d7a;--navy2:#082c59;--bg:#ffffff;--ink:#0f2338;--mute:#557089;--line:#d6e6f5;--card:#f4f9fe;--acc:#0b3d7a;--ok:#0a8a4a;--warn:#b86e00;--bad:#c62828;--r:16px;--sh:0 1px 2px rgba(11,61,122,.06),0 4px 16px rgba(11,61,122,.06)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+a{color:var(--navy)}
 html,body{margin:0}
 body{background:var(--sky);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding:max(12px,env(safe-area-inset-top,0px)) 0 10px}
@@ -57,7 +58,7 @@ button:active,.btn:active{transform:scale(.98)}
 .live .figs{margin:12px 0 0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .out{margin-top:18px;padding:16px 18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sky3)}
-.out.ok{border-color:var(--ok)}.out.warn{border-color:var(--warn)}.out.bad{border-color:var(--bad)}
+.out.ok{border-left-color:var(--ok)}.out.warn{border-left-color:var(--warn)}.out.bad{border-left-color:var(--bad)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 .note{font-size:14px;color:var(--mute);margin-top:12px}
 /* rapport */
@@ -189,11 +190,11 @@ section>h2:not(:first-child){margin:28px calc(-1*max(16px,3vw)) 6px!important;pa
   <div class="grid">
     <label for="kLen">Lengte (m)<input id="kLen" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Stand TEST"></label>
     <label for="kMap">Wiremap<select id="kMap"><option value="">Niet gemeten</option><option>Alle 8 aders goed</option><option>Open ader</option><option>Kortsluiting</option><option>Gekruist of split pair</option></select></label>
-    <label for="kFout">Fout op (m)<input id="kFout" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Alleen bij een fout"></label>
+    <label for="kFout">Fout op (m)<input id="kFout" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Bij een fout"></label>
     <label for="kPoe">PoE gemeten (V)<input id="kPoe" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Stand POE"></label>
   </div>
   <h3>Welke stand voor wat</h3>
-  <dl class="kv">
+  <dl class="kv uitleg">
     <dt>TEST</dt><dd>Lengte via TDR en wiremap van alle aderparen, met de afstand tot een breuk of kortsluiting.</dd>
     <dt>SCAN</dt><dd>Kabel zoeken en poort laten knipperen op de switch, zodat je ziet op welke poort hij zit.</dd>
     <dt>POE</dt><dd>Meet of er PoE-spanning op staat (5 tot 60 V, 802.3af/at/bt).</dd>
@@ -233,9 +234,9 @@ section>h2:not(:first-child){margin:28px calc(-1*max(16px,3vw)) 6px!important;pa
     <label for="wMeld" class="wide">Melding<input id="wMeld" autocomplete="off" placeholder="Bijv. geen internet sinds gisteren"></label>
     <label for="wWerk" class="wide">Uitgevoerde werkzaamheden (één per regel)<textarea id="wWerk" placeholder="ONT vervangen&#10;Patchkabel FTU vervangen"></textarea></label>
     <label for="wLicht">Lichtniveau (dBm)<input id="wLicht" inputmode="decimal" autocomplete="off" placeholder="Bijv. -19,8"></label>
-    <label for="wMat">Materiaal<input id="wMat" autocomplete="off" placeholder="Bijv. ONT, patch SC/APC 1 m"></label>
+    <label for="wMat">Materiaal<input id="wMat" autocomplete="off" placeholder="Bijv. ONT"></label>
     <label for="wRes">Resultaat<select id="wRes"><option value="">Kies</option><option>Opgelost, werkt</option><option>Deels opgelost</option><option>Niet opgelost</option></select></label>
-    <label for="wTijd">Tijd<input id="wTijd" autocomplete="off" placeholder="Bijv. 1u15 of 09:30-10:45"></label>
+    <label for="wTijd">Tijd<input id="wTijd" autocomplete="off" placeholder="Bijv. 1u15"></label>
     <label for="wMeet" class="wide">Overige meetwaarden (één per regel)<textarea id="wMeet" placeholder="Spanning L-N 231 V&#10;Aardlek 22 ms"></textarea></label>
     <label for="wVolg" class="wide">Vervolg<input id="wVolg" autocomplete="off" placeholder="Leeg laten als er niets meer hoeft"></label>
   </div>
