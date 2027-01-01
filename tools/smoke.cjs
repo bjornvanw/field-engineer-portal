@@ -45,6 +45,14 @@ const path = require('path');
   if (!(await p.$$('.m')).length) errs.push('meterkast: geen modules getekend');
   const mw = await p.evaluate(() => document.documentElement.scrollWidth);
   if (mw > 375) errs.push(`meterkast is breder dan een iPhone-scherm (${mw} px)`);
+  const volgorde = await p.evaluate(() => document.querySelector('.kastcard').getBoundingClientRect().top < document.querySelector('#palCard').getBoundingClientRect().top);
+  if (!volgorde) errs.push('meterkast: kast staat op de telefoon niet boven de componenten');
+  for (const merk of ['alg', 'abb']) {
+    await p.selectOption('#mkMerk', merk);
+    await p.waitForTimeout(150);
+    const v = await p.evaluate(() => { const e = document.querySelector('#verkl'); return [e.scrollWidth, e.clientWidth]; });
+    if (v[0] > v[1]) errs.push(`meterkast (${merk}): groepenverklaring afgekapt (${v[0]} van ${v[1]} px)`);
+  }
   const krap = await p.evaluate(() => [...document.querySelectorAll('.bar button, .bar a')]
     .filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()));
   if (krap.length) errs.push('meterkast: tekst past niet in knop: ' + krap.join(', '));

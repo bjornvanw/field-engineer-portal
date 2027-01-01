@@ -43,7 +43,7 @@ button.danger{color:var(--bad)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* opbouw */
 main{padding:14px max(16px,4vw) 120px;display:grid;gap:14px;max-width:1400px;margin:0 auto}
-@media (max-width:999px){.col{display:contents}#setCard{order:1}.kastcard{order:2}#edit,#wpan{order:3}#palCard{order:4}#chkCard{order:5}#verCard{order:6}}
+@media (max-width:999px){main .col{display:contents}#setCard{order:1}.kastcard{order:2}#edit,#wpan{order:3}#palCard{order:4}#chkCard{order:5}#verCard{order:6}}
 @media (min-width:1000px){main{grid-template-columns:300px minmax(0,1fr) 380px;align-items:start}.colL,.colR{position:sticky;top:70px;max-height:calc(100vh - 84px);overflow:auto}}
 .col{display:grid;gap:14px;align-content:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
@@ -153,6 +153,8 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
   #labelsheet .ls span b{font-size:8pt}#labelsheet .ls span:last-child{border-right:0}#labelsheet p{font-size:7pt;margin:0 0 2mm}}
 .mat{width:100%;border-collapse:collapse;font-size:14px}.mat td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}.mat td:first-child{font-weight:800;width:3.2em;text-align:right;padding-right:10px}.mat small{color:var(--mute)}
 @media (max-width:999px){#matCard{order:7}}
+@media screen and (max-width:600px){#verkl table{font-size:12px}#verkl th,#verkl td{padding:5px 4px;white-space:normal}#verkl th{font-size:10px;letter-spacing:0}#verkl th:first-child,#verkl td:first-child{padding-left:10px}#verkl td:nth-child(2){min-width:64px;overflow-wrap:anywhere}#verkl td{overflow-wrap:anywhere}#verkl .abb th:nth-child(3),#verkl .abb td:nth-child(3){display:none}#verkl .abb td:nth-child(4){overflow-wrap:normal;min-width:62px}}
+.bewaar{margin-top:12px;border-top:1px solid var(--line)}.bewaar summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--navy);cursor:pointer;list-style:none}.bewaar summary::-webkit-details-marker{display:none}.bewaar summary:after{content:"+";font-size:20px}.bewaar[open] summary:after{content:"–"}
 @media print{#matCard{display:none!important}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}.chips button{font:inherit;font-size:13px;padding:6px 10px;min-height:32px;border-radius:16px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;cursor:pointer}
 </style>
@@ -187,11 +189,15 @@ body.wiring .m,body.kamming .m{cursor:crosshair}
       <div class="row" style="margin-top:10px"><button id="addL" type="button">+ Kast links</button><button id="addR" type="button">+ Kast rechts</button><button id="nieuw" type="button" class="ghost">Nieuwe kast</button></div>
       <div class="f2" style="margin-top:12px">
         <label class="full" for="mkTpl">Snel beginnen met<select id="mkTpl"><option value="">Kies een standaardkast…</option><option value="w1">1-fase woning, 2 aardlekken, 9 groepen</option><option value="w3">3-fase woning met inductie</option><option value="w3lp">3-fase woning met inductie en laadpaal</option><option value="leeg">Lege kast</option></select></label>
+      </div>
+      <details class="bewaar"><summary>Opslaan, openen en link delen</summary>
+      <div class="f2">
         <label class="full" for="mkLijst">Opgeslagen kasten (alleen op deze telefoon)<select id="mkLijst"></select></label>
       </div>
       <div class="row" style="margin-top:8px"><button id="mkSave" type="button">Opslaan</button><button id="mkOpen" type="button">Openen</button><button id="mkDel" type="button" class="ghost danger">Verwijderen</button></div>
       <div class="row" style="margin-top:8px"><button id="mkLink" type="button">Link naar deze kast</button></div>
       <p class="note" id="mkLinkMsg" aria-live="polite">Met de link open je deze kast op een ander toestel of stuur je hem naar een collega. De kast zit in de link zelf, er wordt niets online bewaard.</p>
+      </details>
     </section>
     <section class="card" id="palCard">
       <h2>Componenten</h2>
@@ -511,7 +517,7 @@ function draw(){normalize();number();
   /* verklaring */
   const gr=all().filter(i=>i._nr);const f3=S.fase==='3';
   const aard=i=>{const fw=feedW(i.id);if(T[i.t].kind==='ala')return'eigen (ALA)';if(fw&&ty(fw.f)?.kind==='als')return'A'+(ALS[fw.f]+1);return'geen'};
-  $('verkl').innerHTML=`<div class="top"><b>Groepenverklaring</b><span>${esc(S.klant||'')}${S.klant?' · ':''}${f3?'3×':'1×'}${S.hz} A</span></div><table><thead><tr><th>Nr</th><th>Groep</th><th>Autom.</th>${isAbb()?'<th>Type</th>':''}<th>mm²</th><th>Aardlek</th>${f3?'<th>Fase</th>':''}</tr></thead><tbody>${gr.length?gr.map(i=>{const fw=feedW(i.id),c=fw&&ty(fw.f)?.kind==='als'?ALSC[ALS[fw.f]%ALSC.length]:'';return`<tr><td><b>${i._nr}</b></td><td>${esc(i.l||'–')}</td><td>${esc(kort(i))}</td>${isAbb()?`<td>${esc(abb(i))}</td>`:''}<td>${fmm(i.mm)}</td><td>${c?`<span class="sw" style="background:${c}"></span>`:''}${aard(i)==='geen'?'<b style="color:var(--bad)">geen</b>':esc(aard(i))}</td>${f3?`<td>${phases(i.id).join('+')||'–'}</td>`:''}</tr>`}).join(''):`<tr><td colspan="${(f3?6:5)+(isAbb()?1:0)}">Nog geen groepen.</td></tr>`}</tbody></table>`;
+  $('verkl').innerHTML=`<div class="top"><b>Groepenverklaring</b><span>${esc(S.klant||'')}${S.klant?' · ':''}${f3?'3×':'1×'}${S.hz} A</span></div><table class="${isAbb()?'abb':''}"><thead><tr><th>Nr</th><th>Groep</th><th>Autom.</th>${isAbb()?'<th>Type</th>':''}<th>mm²</th><th>Aardlek</th>${f3?'<th>Fase</th>':''}</tr></thead><tbody>${gr.length?gr.map(i=>{const fw=feedW(i.id),c=fw&&ty(fw.f)?.kind==='als'?ALSC[ALS[fw.f]%ALSC.length]:'';return`<tr><td><b>${i._nr}</b></td><td>${esc(i.l||'–')}</td><td>${esc(kort(i))}</td>${isAbb()?`<td>${esc(abb(i))}</td>`:''}<td>${fmm(i.mm)}</td><td>${c?`<span class="sw" style="background:${c}"></span>`:''}${aard(i)==='geen'?'<b style="color:var(--bad)">geen</b>':esc(aard(i))}</td>${f3?`<td>${phases(i.id).join('+')||'–'}</td>`:''}</tr>`}).join(''):`<tr><td colspan="${(f3?6:5)+(isAbb()?1:0)}">Nog geen groepen.</td></tr>`}</tbody></table>`;
   window.__txt=[`Groepenverklaring ${S.klant||''} (${f3?'3×':'1×'}${S.hz} A)`,...gr.map(i=>`${i._nr}. ${i.l||'-'} | ${kort(i)}${isAbb()?' ('+abb(i)+')':''} | ${fmm(i.mm)} mm² | ${aard(i)}${f3?' | '+phases(i.id).join('+'):''}`)].join('\n');
   /* panelen */
   const it=!wiring&&item(sel);$('edit').hidden=!it;

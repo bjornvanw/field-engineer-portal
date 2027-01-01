@@ -70,7 +70,7 @@ const path = require('path');
   await p.addInitScript(() => { navigator.share = async d => { window.__shared = d; }; });
   await p.reload(); await p.waitForTimeout(400);
   await p.selectOption('#mkTpl', 'w3lp'); await p.waitForTimeout(300);
-  await p.click('#mkLink'); await p.waitForTimeout(100);
+  await p.click('.bewaar summary'); await p.click('#mkLink'); await p.waitForTimeout(100);
   const link = (await p.evaluate(() => window.__shared || {})).url;
   const orig = JSON.stringify(await st());
   if (!link) fout.push('link: geen link gemaakt');
