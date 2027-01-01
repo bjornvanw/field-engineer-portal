@@ -54,6 +54,7 @@ input,select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px
 .f2>.full{grid-column:1/-1}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
+#edit,#palCard,.kastcard{scroll-margin-top:72px}
 /* palet */
 .palg{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px}
 .palg:first-child{margin-top:0}
@@ -663,7 +664,7 @@ function end(e){
       if(h&&h!==d.f){const r=wireIn(d.f,h);if(apply(r)){wsel=h;pend=null;draw()}}else toast('',null)}
     else tapWire(d.f);return}
   if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;clearInterval(d.as);lastKey='';document.body.classList.remove('dragging');ghost.hidden=true;document.querySelectorAll('.ins').forEach(x=>x.remove());$('trash').classList.remove('hot');
-  if(!d.moved){if(d.src.id){sel=sel===d.src.id?null:d.src.id;draw();if(sel)$('edit').scrollIntoView({block:'nearest',behavior:'smooth'})}else voegToe(d.src.t);return}
+  if(!d.moved){if(d.src.id){sel=sel===d.src.id?null:d.src.id;draw();if(sel)naarEdit('')}else voegToe(d.src.t);return}
   const tgt=target(e.clientX,e.clientY);
   if(tgt?.trash&&d.src.id){snap();const[ri,ix]=loc(d.src.id);S.rails[ri].items.splice(ix,1);if(sel===d.src.id)sel=null;draw();toast('ok','Verwijderd. Met Terug zet je hem terug.');return}
   if(!tgt?.track){toast('',null);return}
@@ -672,7 +673,11 @@ function tapWire(id){
   if(pend&&pend!==id){const f=pend;pend=null;const r=wireIn(f,id);if(apply(r)){wsel=id;draw()}else draw();return}
   if(pend===id){pend=null;draw();toast('',null);return}
   pend=id;wsel=id;draw();toast('info',`${cap(naam(id))} gekozen. Tik nu op wat hij moet voeden, of sleep een draad.`,6000)}
-function voegToe(t){let first=null;for(let ri=0;ri<S.rails.length;ri++){const r=placeIn({t},ri,S.rails[ri].items.length);if(!r.bad){if(apply(r)&&r.id&&T[t].In){sel=r.id;draw()}return}first??=r}
+/* op de telefoon: naar het invulblok, en met Klaar terug naar waar je was */
+let terug='';
+const smal=()=>innerWidth<1000;
+function naarEdit(van){terug=van;if(smal())$('edit').scrollIntoView({block:'start',behavior:'smooth'})}
+function voegToe(t){let first=null;for(let ri=0;ri<S.rails.length;ri++){const r=placeIn({t},ri,S.rails[ri].items.length);if(!r.bad){if(apply(r)&&r.id&&T[t].In){sel=r.id;draw();naarEdit('palCard')}return}first??=r}
   toast('bad',first?.bad||'Geen ruimte meer. Zet er een rij bij.')}
 $('pal').addEventListener('pointerdown',e=>{const p=e.target.closest('.pi');if(!p||e.button>0)return;e.currentTarget.setPointerCapture?.(e.pointerId);drag={src:{t:p.dataset.t},x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId,cy:e.clientY}});
 $('kast').addEventListener('pointerdown',e=>{const m=e.target.closest('.m[data-id]');if(!m||e.button>0)return;const id=m.dataset.id;e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -695,7 +700,7 @@ function setMode(m){wiring=m==='wire';kamMode=m==='kam';pend=null;wsel=null;sel=
   $('mPlace').setAttribute('aria-pressed',m==='place');$('mWire').setAttribute('aria-pressed',wiring);$('mKam').setAttribute('aria-pressed',kamMode);$('kamBar').hidden=!kamMode;
   $('modeNote').textContent=wiring?'Sleep een draad van de voeding naar het component, of tik op de voeding en dan op het component. Tik op een component om fase en draaddikte te kiezen.':kamMode?'Sleep over de onderkant van de automaten, van de eerste tot de laatste, om een kamrail te leggen. Tik op een kamrail om hem weg te halen.':'Sleep componenten op hun plek. Tik op een automaat om hem te benoemen.';
   if(kamMode&&!$('kType').dataset.set){$('kType').value='1';$('kType').dataset.set=1}
-  draw();if(wiring)toast('info','Bedraden staat aan. Elke draad wordt meteen gecontroleerd.');if(kamMode)toast('info','Kamrail: sleep over de automaten die op de kamrail moeten. Elke kamrail wordt meteen gecontroleerd.')}
+  draw();toast('',null);if(wiring)toast('info','Bedraden staat aan. Elke draad wordt meteen gecontroleerd.');if(kamMode)toast('info','Kamrail: sleep over de automaten die op de kamrail moeten. Elke kamrail wordt meteen gecontroleerd.')}
 function kamIn(a,b,p){return sim(()=>{const k={id:uid(),a,b,p};S.kams=S.kams||[];const sp=kamSpan(k);if(!sp)return{bad:'Een kamrail ligt altijd op één rij.'};
   const busy=S.kams.find(x=>kamSpan(x)?.items.some(i=>sp.items.includes(i)));if(busy)return{bad:'Daar ligt al een kamrail. Tik erop om hem weg te halen.'};
   S.kams.push(k);const r=kamInfo(k);if(r.bad)return r;const warn=[];
@@ -735,7 +740,7 @@ $('bal').addEventListener('click',()=>{snap();balance();draw();const L=load();to
 const schuif=dir=>{const l=loc(sel);if(!l)return;const[ri,ix]=l,j=ix+dir;if(j<0||j>=S.rails[ri].items.length)return;apply(placeIn({id:sel,t:item(sel).t},ri,j),'Verschoven.')};
 $('eLeft').addEventListener('click',()=>schuif(-1));$('eRight').addEventListener('click',()=>schuif(1));
 $('eDel').addEventListener('click',()=>{const l=loc(sel);if(!l)return;snap();S.rails[l[0]].items.splice(l[1],1);sel=null;draw();toast('ok','Verwijderd. Met Terug zet je hem terug.')});
-$('eKlaar').addEventListener('click',()=>{sel=null;draw()});
+$('eKlaar').addEventListener('click',()=>{sel=null;draw();if(smal())(terug?$(terug):document.querySelector('.kastcard')).scrollIntoView({block:'start',behavior:'smooth'})});
 $('undo').addEventListener('click',()=>{const h=hist.pop();if(h){S=JSON.parse(h);sel=null;pend=null;fillHz();$('mkFase').value=S.fase;$('mkKast').value=nR();draw();toast('ok','Teruggezet.')}else toast('warn','Niets om terug te zetten.')});
 $('nieuw').addEventListener('click',()=>{snap();const n=+$('mkKast').value;S={v:3,klant:'',fase:S.fase,hz:S.hz,merk:S.merk,serie:S.serie,kams:[],rails:Array.from({length:n},(_,r)=>({k:0,r,te:W,items:[]})),wires:[]};$('mkKlant').value='';sel=null;draw();toast('ok','Lege kast. Begin met de hoofdschakelaar. Met Terug krijg je de vorige terug.')});
 $('mkKast').addEventListener('change',()=>{const n=+$('mkKast').value;const r=sim(()=>{const R0=nR();

@@ -53,6 +53,20 @@ const path = require('path');
     const v = await p.evaluate(() => { const e = document.querySelector('#verkl'); return [e.scrollWidth, e.clientWidth]; });
     if (v[0] > v[1]) errs.push(`meterkast (${merk}): groepenverklaring afgekapt (${v[0]} van ${v[1]} px)`);
   }
+  // Tik op een automaat bij Componenten: invulblok in beeld, Klaar gaat terug.
+  const top = q => p.evaluate(q => Math.round(document.querySelector(q).getBoundingClientRect().top), q);
+  await p.selectOption('#mkTpl', 'w1');
+  await p.click('.pi[data-t="b16"], .pi:has-text("Automaat B16")');
+  await p.waitForTimeout(900);
+  let y = await top('#edit');
+  if (!await p.isVisible('#edit') || y < 60 || y > 200) errs.push(`meterkast: invulblok niet in beeld na toevoegen (${y} px)`);
+  await p.click('#eKlaar'); await p.waitForTimeout(900);
+  y = await top('#palCard');
+  if (y < 60 || y > 200) errs.push(`meterkast: Klaar gaat niet terug naar de componenten (${y} px)`);
+  await p.locator('#kast .m[data-id]:has-text("B16")').first().click(); await p.waitForTimeout(900);
+  await p.click('#eKlaar'); await p.waitForTimeout(900);
+  y = await top('.kastcard');
+  if (y < 60 || y > 200) errs.push(`meterkast: Klaar gaat niet terug naar de kast (${y} px)`);
   const krap = await p.evaluate(() => [...document.querySelectorAll('.bar button, .bar a')]
     .filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()));
   if (krap.length) errs.push('meterkast: tekst past niet in knop: ' + krap.join(', '));
