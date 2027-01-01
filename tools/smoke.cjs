@@ -67,6 +67,14 @@ const path = require('path');
   await p.click('#eKlaar'); await p.waitForTimeout(900);
   y = await top('.kastcard');
   if (y < 60 || y > 200) errs.push(`meterkast: Klaar gaat niet terug naar de kast (${y} px)`);
+  // Bedraden en Kamrail halen de kast in beeld als die weg is.
+  for (const [knop, naam] of [['#mWire', 'Bedraden'], ['#mKam', 'Kamrail']]) {
+    await p.evaluate(() => scrollTo(0, 0)); await p.click(knop); await p.waitForTimeout(900);
+    y = await top('.kastcard');
+    if (y < 60 || y > 200) errs.push(`meterkast: ${naam} haalt de kast niet in beeld (${y} px)`);
+    const kop = await p.textContent('#toast b');
+    if (kop !== naam) errs.push(`meterkast: melding bij ${naam} heet "${kop}"`);
+  }
   const krap = await p.evaluate(() => [...document.querySelectorAll('.bar button, .bar a')]
     .filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()));
   if (krap.length) errs.push('meterkast: tekst past niet in knop: ' + krap.join(', '));

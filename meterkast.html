@@ -54,7 +54,7 @@ input,select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px
 .f2>.full{grid-column:1/-1}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
-#edit,#palCard,.kastcard{scroll-margin-top:72px}
+#edit,#palCard,#chkCard,.kastcard{scroll-margin-top:72px}
 /* palet */
 .palg{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px}
 .palg:first-child{margin-top:0}
@@ -451,7 +451,7 @@ function wireIn(f,t){return sim(()=>{const r=check(f,t);if(r.bad)return r;connec
 
 /* ---------- melding ---------- */
 let tt;function toast(kind,txt,ms){const el=$('toast');if(!txt){el.hidden=true;return}el.className=kind;
-  el.innerHTML=`<b>${{bad:'Mag niet',warn:'Let op',ok:'In orde',info:'Bedraden'}[kind]}</b>${esc(txt)}`;el.hidden=false;clearTimeout(tt);if(ms!==0)tt=setTimeout(()=>el.hidden=true,ms||(kind==='bad'?9000:4500))}
+  el.innerHTML=`<b>${{bad:'Mag niet',warn:'Let op',ok:'In orde',info:kamMode?'Kamrail':'Bedraden'}[kind]}</b>${esc(txt)}`;el.hidden=false;clearTimeout(tt);if(ms!==0)tt=setTimeout(()=>el.hidden=true,ms||(kind==='bad'?9000:4500))}
 $('toast').addEventListener('click',()=>$('toast').hidden=true);
 function apply(r,label){if(r.bad){toast('bad',r.bad);return false}snap();S=r.state;draw();
   if(r.warn.length)toast('warn',r.warn.join(' '));else toast('ok',r.ok||label||'In orde.');return true}
@@ -700,7 +700,8 @@ function setMode(m){wiring=m==='wire';kamMode=m==='kam';pend=null;wsel=null;sel=
   $('mPlace').setAttribute('aria-pressed',m==='place');$('mWire').setAttribute('aria-pressed',wiring);$('mKam').setAttribute('aria-pressed',kamMode);$('kamBar').hidden=!kamMode;
   $('modeNote').textContent=wiring?'Sleep een draad van de voeding naar het component, of tik op de voeding en dan op het component. Tik op een component om fase en draaddikte te kiezen.':kamMode?'Sleep over de onderkant van de automaten, van de eerste tot de laatste, om een kamrail te leggen. Tik op een kamrail om hem weg te halen.':'Sleep componenten op hun plek. Tik op een automaat om hem te benoemen.';
   if(kamMode&&!$('kType').dataset.set){$('kType').value='1';$('kType').dataset.set=1}
-  draw();toast('',null);if(wiring)toast('info','Bedraden staat aan. Elke draad wordt meteen gecontroleerd.');if(kamMode)toast('info','Kamrail: sleep over de automaten die op de kamrail moeten. Elke kamrail wordt meteen gecontroleerd.')}
+  draw();toast('',null);if(wiring)toast('info','Bedraden staat aan. Elke draad wordt meteen gecontroleerd.');if(kamMode)toast('info','Sleep over de automaten die op de kamrail moeten. Elke kamrail wordt meteen gecontroleerd.');
+  if(m!=='place'&&smal()){const k=$('kast').getBoundingClientRect();if(k.top>innerHeight*.6||k.bottom<innerHeight*.4)document.querySelector('.kastcard').scrollIntoView({block:'start',behavior:'smooth'})}}
 function kamIn(a,b,p){return sim(()=>{const k={id:uid(),a,b,p};S.kams=S.kams||[];const sp=kamSpan(k);if(!sp)return{bad:'Een kamrail ligt altijd op één rij.'};
   const busy=S.kams.find(x=>kamSpan(x)?.items.some(i=>sp.items.includes(i)));if(busy)return{bad:'Daar ligt al een kamrail. Tik erop om hem weg te halen.'};
   S.kams.push(k);const r=kamInfo(k);if(r.bad)return r;const warn=[];
