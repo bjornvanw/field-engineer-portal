@@ -10,8 +10,22 @@ const path = require('path');
   p.on('pageerror', e => errs.push(e.message));
   await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
   const base = 'file://' + path.resolve(__dirname, '..') + '/';
+  // Vast lettertype (Inter lijkt op dat van de iPhone), anders verschilt de
+  // tekstbreedte per computer. In GitHub Actions: pakket fonts-inter.
+  const meetInter = async () => {
+    await p.addStyleTag({content: '*{font-family:Inter!important}'});
+    await p.evaluate(() => document.fonts.ready);
+  };
+  await p.goto(base + 'index.html');
+  const inter = await p.evaluate(() => {
+    const c = document.createElement('canvas').getContext('2d');
+    const w = f => { c.font = '40px ' + f; return c.measureText('Meterkast 192.168').width; };
+    return w('Inter, monospace') !== w('monospace');
+  });
+  if (!inter) errs.push('lettertype Inter ontbreekt (installeer fonts-inter)');
   for (const t of ['speedtest', 'ip', 'vlan', 'kabel', 'glas', 'klus', 'onderweg']) {
     await p.goto(base + 'index.html#' + t);
+    await meetInter();
     await p.waitForTimeout(150);
     if (!await p.isVisible('#' + t)) errs.push(`tab ${t} niet zichtbaar`);
     const sw = await p.evaluate(() => document.documentElement.scrollWidth);
