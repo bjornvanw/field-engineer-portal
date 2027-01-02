@@ -61,8 +61,15 @@ const path = require('path');
   await p.reload(); await p.waitForTimeout(150);
   if (await p.locator('.snel button[aria-pressed=true]').count() !== 2) fout.push('snel kiezen: keuze niet onthouden na herladen');
 
+  // Klok: begin 75 minuten geleden, Klaar vult de tijd in.
+  await p.evaluate(() => localStorage.setItem('fe-klok-v1', Date.now() - 75 * 6e4)); await p.reload(); await p.waitForTimeout(150);
+  verwacht('klok loopt door na herladen', await txt('#kTijd'), /Begonnen om \d\d:\d\d, 1u15 bezig/);
+  await p.click('#kKnop'); await p.waitForTimeout(50);
+  verwacht('klok vult tijd in', await txt('#wbTxt'), /Tijd: \d\d:\d\d-\d\d:\d\d \(1u15\)/);
+  if (await txt('#kKnop') !== 'Begin klus') fout.push('klok: knop niet terug naar Begin klus');
+
   await b.close();
   const alles = [...errs.map(e => 'JS-fout: ' + e), ...fout];
   if (alles.length) { console.error('FOUT\n' + alles.join('\n')); process.exit(1); }
-  console.log('Rekenhulpen in orde: glasvezel, dempingsbudget, wifi-kanaal, IP, kabeltest, VLAN, snel kiezen');
+  console.log('Rekenhulpen in orde: glasvezel, dempingsbudget, wifi-kanaal, IP, kabeltest, VLAN, snel kiezen, klok');
 })();

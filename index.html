@@ -16,6 +16,8 @@
 :root{color-scheme:light;--sky:#eaf4fd;--sky2:#d3e8fa;--sky3:#a9d2f5;--navy:#0b3d7a;--navy2:#082c59;--bg:#ffffff;--ink:#0f2338;--mute:#557089;--line:#d6e6f5;--card:#f4f9fe;--acc:#0b3d7a;--ok:#0a8a4a;--warn:#b86e00;--bad:#c62828;--r:16px;--sh:0 1px 2px rgba(11,61,122,.06),0 4px 16px rgba(11,61,122,.06)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.klok{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--sky);border-radius:14px;padding:10px 10px 10px 16px;margin:0 0 16px;font-weight:600}
+.klok button{flex:none}
 .snel{display:flex;gap:8px;overflow-x:auto;margin:-4px 0 2px;padding:2px 0 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .snel::-webkit-scrollbar{display:none}.snel:after{content:"";flex:0 0 28px}
 .snel button{flex:none;min-height:40px;padding:6px 14px;border-radius:20px;font-size:14px;font-weight:600;white-space:nowrap}
@@ -233,6 +235,7 @@ section>h2:not(:first-child){margin:28px calc(-1*max(16px,3vw)) 6px!important;pa
 <section id="klus">
   <h2>Klus afronden</h2>
   <p class="lead">Vul in wat je gedaan hebt. Je metingen van Speedtest, Mijn IP, VLAN en Kabeltest komen er vanzelf bij. Kopieer de werkbontekst en plak hem zelf in OutSmart.</p>
+  <div class="klok"><span id="kTijd" role="status"></span><button id="kKnop" type="button"></button></div>
   <div class="grid">
     <label for="kl2" class="wide">Klant of adres<input id="kl2" autocomplete="off" placeholder="Zelfde als bij Speedtest"></label>
     <label for="wMeld" class="wide">Melding<input id="wMeld" autocomplete="off" placeholder="Bijv. geen internet sinds gisteren"></label>
@@ -422,6 +425,16 @@ $('wShare').addEventListener('click',async()=>{const txt=window.__wb||'';if(!txt
   if(navigator.share){try{await navigator.share({title:'Werkbontekst'+(S.kl?' '+S.kl:''),text:txt});$('wMsg').textContent='Gedeeld.'}catch(e){if(e.name!=='AbortError')$('wMsg').textContent='Delen lukt niet. Gebruik Kopieer werkbontekst.'}}
   else kopie(txt,'Delen kan hier niet, de werkbontekst is gekopieerd.')});
 $('wDos').addEventListener('click',()=>kopie(window.__dos,'Gekopieerd. Plak het in de backoffice-chat voor het dossier.'));
+/* Klokje in Klus af: begin- en eindtijd zonder typen. */
+const KLOK='fe-klok-v1',uu=d=>new Date(d).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',hour12:false});
+const duur=ms=>{const m=Math.max(1,Math.round(ms/6e4));return m<60?m+' min':Math.floor(m/60)+'u'+String(m%60).padStart(2,'0')};
+function klokStart(){let t=0;try{t=+localStorage.getItem(KLOK)||0}catch(e){}return t&&Date.now()-t<16*36e5?t:0}
+function klok(){const t=klokStart();$('kTijd').textContent=t?`Begonnen om ${uu(t)}, ${duur(Date.now()-t)} bezig`:S.wTijd?`Tijd: ${S.wTijd}`:'Net aangekomen?';
+  $('kKnop').textContent=t?'Klaar':'Begin klus';$('kKnop').className=t?'go':''}
+$('kKnop').addEventListener('click',()=>{const t=klokStart(),nu=Date.now();
+  try{t?localStorage.removeItem(KLOK):localStorage.setItem(KLOK,nu)}catch(e){}
+  if(t){$('wTijd').value=`${uu(t)}-${uu(nu)} (${duur(nu-t)})`;$('wTijd').dispatchEvent(new Event('input',{bubbles:true}))}klok()});
+$('wTijd').addEventListener('input',()=>setTimeout(klok));setInterval(klok,3e4);addEventListener('hashchange',klok);document.addEventListener('visibilitychange',klok);klok();
 /* Snel kiezen in Klus af: tik = erin, nog een tik = eruit. Eigen tekst blijft staan. */
 const SNEL={
   wMeld:['Geen internet','Trage wifi','Internet valt weg','Geen tv-signaal','Nieuwe aansluiting','Geen stroom op groep','Aardlek valt uit'],
@@ -434,7 +447,7 @@ document.querySelectorAll('.snel').forEach(d=>d.addEventListener('click',e=>{con
   $(f).value=(had?aan.filter(y=>y!==x):[...aan,x]).join(f==='wMeld'?', ':'\n');
   $(f).dispatchEvent(new Event('input',{bubbles:true}));snel()}));
 ['wMeld','wWerk'].forEach(f=>$(f).addEventListener('input',snel));addEventListener('hashchange',snel);snel();
-$('wReset').addEventListener('click',()=>{['wMeld','wWerk','wLicht','wMat','wRes','wTijd','wMeet','wVolg'].forEach(f=>{delete S[f];$(f).value=''});save();render();snel();$('wMsg').textContent='Klusvelden leeg gemaakt. Metingen staan nog bij Speedtest.'});
+$('wReset').addEventListener('click',()=>{['wMeld','wWerk','wLicht','wMat','wRes','wTijd','wMeet','wVolg'].forEach(f=>{delete S[f];$(f).value=''});try{localStorage.removeItem(KLOK)}catch(e){}save();render();snel();klok();$('wMsg').textContent='Klusvelden leeg gemaakt. Metingen staan nog bij Speedtest.'});
 /* vlan */
 const VL=[['KPN','6','4','PPPoE (internet), DHCP (tv)'],['Odido (T-Mobile)','300','640, per product','DHCP'],['Delta Fiber','100','101','DHCP'],['Caiway Fiber','100','101','DHCP'],['Tweak','34','4','DHCP'],['Online.nl (glasvezel DFN)','248','','DHCP'],['Online.nl (VDSL)','1001','','DHCP'],['Solcon','glasvezel ongetagd, VDSL 6','188 (op Delta-netwerk)','DHCP (glasvezel), PPPoE (VDSL)'],['Freedom (KPN-netwerk)','6','4','PPPoE, MTU 1508 op VLAN 6'],['Freedom (Glasvezel Helmond)','426','424','DHCP'],['Fiber.nl','2','','PPPoE (gegevens van provider)'],['Weserve','161','','DHCP'],['Kabel Noord','2009','','DHCP'],['SVK','3000','','DHCP']];
 function vl(){const q=$('vZoek').value.trim().toLowerCase();$('vRows').innerHTML=VL.filter(r=>!q||r[0].toLowerCase().includes(q)).map(r=>`<tr data-p="${VL.indexOf(r)}" style="cursor:pointer" title="Tik om over te nemen"><td><b>${r[0]}</b></td><td>${r[1]||'–'}</td><td>${r[2]||'–'}</td><td>${r[3]}</td></tr>`).join('')||'<tr><td colspan="4">Niet in de lijst. Check de site van de provider.</td></tr>';}
