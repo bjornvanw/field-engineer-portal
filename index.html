@@ -272,7 +272,7 @@ section>h2:not(:first-child){margin:28px calc(-1*max(16px,3vw)) 6px!important;pa
     <dt>VLAN</dt><dd>VLAN's per provider. Tik op een provider om ze over te nemen.</dd>
     <dt>Kabeltest</dt><dd>Uitslag van de UT685B met uitleg bij lengte, wiremap en PoE.</dd>
     <dt>Glasvezel</dt><dd>Lichtniveau beoordelen en het dempingsbudget van de route.</dd>
-    <dt>Klus af</dt><dd>Alles samen als werkbontekst. Kopiëren of delen, en zelf in OutSmart plakken.</dd>
+    <dt>Klus af</dt><dd>Tijd bijhouden met Begin klus en alles samen als werkbontekst. Zelf in OutSmart plakken. Nieuwe klus maakt alles leeg.</dd>
     <dt>Meterkast ↗</dt><dd>Groepenkast indelen en bedraden met NEN 1010-controle, groepenverklaring, labels en materiaallijst.</dd>
   </dl>
   <h3>Hoe de meting werkt</h3>
@@ -453,7 +453,9 @@ $('wReset').addEventListener('click',()=>{const b=$('wReset');
   if(!wZeker){b.textContent='Zeker? Tik nog eens';$('wMsg').textContent='Dit wist ook het adres en alle metingen van deze klus.';wZeker=setTimeout(()=>{wZeker=0;b.textContent='Nieuwe klus'},4000);return}
   clearTimeout(wZeker);wZeker=0;b.textContent='Nieuwe klus';
   S={runs:[]};FIELDS.forEach(f=>{$(f).value=f==='via'?'Wifi 5 en 2,4 GHz':''});$('kl2').value='';
-  try{localStorage.removeItem(KLOK)}catch(e){}save();hint();render();snel();klok();$('wMsg').textContent='Alles leeg voor de volgende klant.'});
+  try{localStorage.removeItem(KLOK)}catch(e){}
+  ['gDb','kk24','kk5'].forEach(i=>{$(i).value='';$(i).dispatchEvent(new Event('input',{bubbles:true}))});['gMsg','kkMsg'].forEach(i=>$(i).textContent='');
+  save();hint();render();snel();klok();$('wMsg').textContent='Alles leeg voor de volgende klant.'});
 /* vlan */
 const VL=[['KPN','6','4','PPPoE (internet), DHCP (tv)'],['Odido (T-Mobile)','300','640, per product','DHCP'],['Delta Fiber','100','101','DHCP'],['Caiway Fiber','100','101','DHCP'],['Tweak','34','4','DHCP'],['Online.nl (glasvezel DFN)','248','','DHCP'],['Online.nl (VDSL)','1001','','DHCP'],['Solcon','glasvezel ongetagd, VDSL 6','188 (op Delta-netwerk)','DHCP (glasvezel), PPPoE (VDSL)'],['Freedom (KPN-netwerk)','6','4','PPPoE, MTU 1508 op VLAN 6'],['Freedom (Glasvezel Helmond)','426','424','DHCP'],['Fiber.nl','2','','PPPoE (gegevens van provider)'],['Weserve','161','','DHCP'],['Kabel Noord','2009','','DHCP'],['SVK','3000','','DHCP']];
 function vl(){const q=$('vZoek').value.trim().toLowerCase();$('vRows').innerHTML=VL.filter(r=>!q||r[0].toLowerCase().includes(q)).map(r=>`<tr data-p="${VL.indexOf(r)}" style="cursor:pointer" title="Tik om over te nemen"><td><b>${r[0]}</b></td><td>${r[1]||'–'}</td><td>${r[2]||'–'}</td><td>${r[3]}</td></tr>`).join('')||'<tr><td colspan="4">Niet in de lijst. Check de site van de provider.</td></tr>';}

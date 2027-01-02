@@ -69,11 +69,13 @@ const path = require('path');
   if (await txt('#kKnop') !== 'Begin klus') fout.push('klok: knop niet terug naar Begin klus');
 
   // Nieuwe klus: pas bij de tweede tik alles leeg, ook adres en metingen.
-  await p.fill('#kl2', 'Teststraat 1'); await p.click('#wReset');
+  await p.fill('#kl2', 'Teststraat 1');
+  await p.evaluate(() => { for (const [i, v] of [['gDb', '-20'], ['kk24', '1, 6']]) { const e = document.getElementById(i); e.value = v; e.dispatchEvent(new Event('input')); } });
+  await p.click('#wReset');
   if (await p.inputValue('#kl2') !== 'Teststraat 1') fout.push('nieuwe klus: gewist zonder tweede tik');
   await p.click('#wReset'); await p.reload(); await p.waitForTimeout(150);
   const rest = await txt('#wbTxt');
-  if (!/Meetwaarden:\s*- geen/.test(rest) || await p.inputValue('#kl2') || await p.inputValue('#ipA') || await p.inputValue('#kLen'))
+  if (!/Meetwaarden:\s*- geen/.test(rest) || await p.inputValue('#kl2') || await p.inputValue('#ipA') || await p.inputValue('#kLen') || await p.inputValue('#gDb') || await p.inputValue('#kk24'))
     fout.push('nieuwe klus: gegevens van de vorige klant blijven staan: ' + rest);
 
   await b.close();
