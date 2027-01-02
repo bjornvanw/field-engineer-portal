@@ -68,8 +68,16 @@ const path = require('path');
   verwacht('klok vult tijd in', await txt('#wbTxt'), /Tijd: \d\d:\d\d-\d\d:\d\d \(1u15\)/);
   if (await txt('#kKnop') !== 'Begin klus') fout.push('klok: knop niet terug naar Begin klus');
 
+  // Nieuwe klus: pas bij de tweede tik alles leeg, ook adres en metingen.
+  await p.fill('#kl2', 'Teststraat 1'); await p.click('#wReset');
+  if (await p.inputValue('#kl2') !== 'Teststraat 1') fout.push('nieuwe klus: gewist zonder tweede tik');
+  await p.click('#wReset'); await p.reload(); await p.waitForTimeout(150);
+  const rest = await txt('#wbTxt');
+  if (!/Meetwaarden:\s*- geen/.test(rest) || await p.inputValue('#kl2') || await p.inputValue('#ipA') || await p.inputValue('#kLen'))
+    fout.push('nieuwe klus: gegevens van de vorige klant blijven staan: ' + rest);
+
   await b.close();
   const alles = [...errs.map(e => 'JS-fout: ' + e), ...fout];
   if (alles.length) { console.error('FOUT\n' + alles.join('\n')); process.exit(1); }
-  console.log('Rekenhulpen in orde: glasvezel, dempingsbudget, wifi-kanaal, IP, kabeltest, VLAN, snel kiezen, klok');
+  console.log('Rekenhulpen in orde: glasvezel, dempingsbudget, wifi-kanaal, IP, kabeltest, VLAN, snel kiezen, klok, nieuwe klus');
 })();
