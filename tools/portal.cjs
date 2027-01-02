@@ -50,8 +50,19 @@ const path = require('path');
   await p.fill('#vZoek', 'delta'); await p.click('#vRows tr >> nth=0');
   if (await p.inputValue('#vInt') !== '100' || await p.inputValue('#vTv') !== '101') fout.push('VLAN Delta niet overgenomen als 100/101');
 
+  // Klus af: snel kiezen zet regels erbij en eraf, eigen tekst blijft.
+  await p.goto(U + '#klus'); await p.waitForTimeout(150);
+  await p.fill('#wWerk', 'Eigen regel'); await p.fill('#wMeld', 'sinds gisteren');
+  const knop = (f, t) => p.click(`.snel[data-voor=${f}] button:text-is("${t}")`);
+  await knop('wMeld', 'Trage wifi'); await knop('wWerk', 'ONT vervangen'); await knop('wWerk', 'Router ingesteld');
+  await knop('wWerk', 'ONT vervangen');
+  if (await p.inputValue('#wWerk') !== 'Eigen regel\nRouter ingesteld') fout.push('snel kiezen: werkzaamheden ' + JSON.stringify(await p.inputValue('#wWerk')));
+  verwacht('snel kiezen in werkbontekst', await txt('#wbTxt'), /Melding: sinds gisteren, Trage wifi[\s\S]*- Router ingesteld/);
+  await p.reload(); await p.waitForTimeout(150);
+  if (await p.locator('.snel button[aria-pressed=true]').count() !== 2) fout.push('snel kiezen: keuze niet onthouden na herladen');
+
   await b.close();
   const alles = [...errs.map(e => 'JS-fout: ' + e), ...fout];
   if (alles.length) { console.error('FOUT\n' + alles.join('\n')); process.exit(1); }
-  console.log('Rekenhulpen in orde: glasvezel, dempingsbudget, wifi-kanaal, IP, kabeltest, VLAN');
+  console.log('Rekenhulpen in orde: glasvezel, dempingsbudget, wifi-kanaal, IP, kabeltest, VLAN, snel kiezen');
 })();
